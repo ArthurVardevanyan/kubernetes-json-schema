@@ -116,22 +116,6 @@
           "type": "object",
           "additionalProperties": false
         },
-        "ruleSetCacheServer": {
-          "description": "ruleSetCacheServer is deprecated and ignored. The operator distributes\nrules through ECDS and does not start the legacy HTTP rule server, so\nthis field has no effect.",
-          "minProperties": 0,
-          "properties": {
-            "pollIntervalSeconds": {
-              "default": 15,
-              "description": "pollIntervalSeconds specifies how often the WAF should check for\nconfiguration updates. The value is specified in seconds.\n\nWhen omitted, this means the user has no opinion and the platform\nwill choose a reasonable default, which is subject to change over time.\nThe current default is 15 seconds.",
-              "format": "int32",
-              "maximum": 3600,
-              "minimum": 1,
-              "type": "integer"
-            }
-          },
-          "type": "object",
-          "additionalProperties": false
-        },
         "target": {
           "description": "target identifies the workload that the Engine protects. The operator\nderives the workload selector from this reference (e.g., for Gateway\ntargets, the GEP-1762 gateway-name label is used).",
           "properties": {
