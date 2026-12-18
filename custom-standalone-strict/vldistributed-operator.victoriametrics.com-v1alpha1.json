@@ -20,6 +20,9 @@
         },
         "license": {
           "properties": {
+            "acceptEULA": {
+              "type": "boolean"
+            },
             "forceOffline": {
               "type": "boolean"
             },
@@ -1433,6 +1436,9 @@
                 },
                 "license": {
                   "properties": {
+                    "acceptEULA": {
+                      "type": "boolean"
+                    },
                     "forceOffline": {
                       "type": "boolean"
                     },
@@ -2127,6 +2133,12 @@
                           },
                           "type": "object",
                           "additionalProperties": false
+                        },
+                        "headers": {
+                          "items": {
+                            "type": "string"
+                          },
+                          "type": "array"
                         }
                       },
                       "type": "object",
@@ -3544,6 +3556,9 @@
                     },
                     "license": {
                       "properties": {
+                        "acceptEULA": {
+                          "type": "boolean"
+                        },
                         "forceOffline": {
                           "type": "boolean"
                         },
@@ -5100,6 +5115,9 @@
                       },
                       "license": {
                         "properties": {
+                          "acceptEULA": {
+                            "type": "boolean"
+                          },
                           "forceOffline": {
                             "type": "boolean"
                           },

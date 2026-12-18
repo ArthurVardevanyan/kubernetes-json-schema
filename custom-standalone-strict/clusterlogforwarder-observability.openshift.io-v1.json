@@ -948,13 +948,22 @@
                             "description": "A regular expression that the field does not match.\nIf the value of the field defined in the DropTest does not match the regular expression, the log record will be dropped.\nMust define only one of matches or notMatches",
                             "pattern": "^[^'\\n\\r]*$",
                             "type": "string"
+                          },
+                          "olderThan": {
+                            "description": "Drop records whose timestamps are older than this date or timestamp.\nAccepts YYYY-MM-DD or an RFC3339 timestamp with an explicit offset.\nDate-only values are interpreted as midnight UTC.",
+                            "pattern": "^\\d{4}-\\d{2}-\\d{2}(T[0-2]\\d:[0-5]\\d:[0-5]\\d(\\.\\d+)?(Z|[+-][0-2]\\d:[0-5]\\d))?$",
+                            "type": "string"
                           }
                         },
                         "type": "object",
                         "x-kubernetes-validations": [
                           {
-                            "message": "only one of matches or notMatches can be defined per field",
-                            "rule": "!(has(self.matches) && has(self.notMatches))"
+                            "message": "must define exactly one of olderThan or field",
+                            "rule": "has(self.olderThan) != has(self.field)"
+                          },
+                          {
+                            "message": "a field requires exactly one match expression, and match expressions cannot be used without a field",
+                            "rule": "has(self.field) ? (has(self.matches) != has(self.notMatches)) : (!has(self.matches) && !has(self.notMatches))"
                           }
                         ],
                         "additionalProperties": false
@@ -2183,7 +2192,7 @@
                     "x-kubernetes-validations": [
                       {
                         "message": "invalid URL",
-                        "rule": "self == '' ||  isURL(self)"
+                        "rule": "self == '' || isURL(self)"
                       }
                     ]
                   }
@@ -2290,6 +2299,20 @@
                     "type": "object",
                     "additionalProperties": false
                   },
+                  "endpoints": {
+                    "description": "Endpoints is a list of Elasticsearch endpoints to send log records to.\nVector distributes events across endpoints using load balancing with\nautomatic failover. When both URL and Endpoints are provided, URL is\nprepended to the Endpoints list.",
+                    "items": {
+                      "description": "EndpointURL is a URL to an Elasticsearch endpoint.",
+                      "type": "string",
+                      "x-kubernetes-validations": [
+                        {
+                          "message": "invalid URL",
+                          "rule": "isURL(self)"
+                        }
+                      ]
+                    },
+                    "type": "array"
+                  },
                   "headers": {
                     "additionalProperties": {
                       "type": "string"
@@ -2368,10 +2391,15 @@
                 },
                 "required": [
                   "index",
-                  "url",
                   "version"
                 ],
                 "type": "object",
+                "x-kubernetes-validations": [
+                  {
+                    "message": "URL or endpoints required",
+                    "rule": "has(self.url) || (has(self.endpoints) && self.endpoints.size() > 0)"
+                  }
+                ],
                 "additionalProperties": false
               },
               "googleCloudLogging": {
@@ -2655,7 +2683,7 @@
                     "x-kubernetes-validations": [
                       {
                         "message": "invalid URL",
-                        "rule": "self == '' ||  isURL(self)"
+                        "rule": "self == '' || isURL(self)"
                       }
                     ]
                   },
@@ -2962,7 +2990,7 @@
                     "x-kubernetes-validations": [
                       {
                         "message": "invalid URL",
-                        "rule": "self == '' ||  isURL(self)"
+                        "rule": "self == '' || isURL(self)"
                       }
                     ]
                   },

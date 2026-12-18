@@ -2523,7 +2523,7 @@
                                   "items": {
                                     "properties": {
                                       "claimName": {
-                                        "description": "ClaimName needs to be provided from the list vmi.spec.resourceClaims[].name where this\ndevice is allocated",
+                                        "description": "ClaimName references the name of an entry in the\nVMI's spec.resourceClaims[] array. The referenced\nentry may use either resourceClaimName or\nresourceClaimTemplateName.",
                                         "type": "string"
                                       },
                                       "deviceName": {
@@ -2535,7 +2535,7 @@
                                         "type": "string"
                                       },
                                       "requestName": {
-                                        "description": "RequestName needs to be provided from resourceClaim.spec.devices.requests[].name where this\ndevice is requested",
+                                        "description": "RequestName specifies which request from the\nResourceClaim/ResourceClaimTemplate spec.devices.requests array this\nclaim request corresponds to.",
                                         "type": "string"
                                       },
                                       "tag": {
@@ -2584,7 +2584,7 @@
                                   "items": {
                                     "properties": {
                                       "claimName": {
-                                        "description": "ClaimName needs to be provided from the list vmi.spec.resourceClaims[].name where this\ndevice is allocated",
+                                        "description": "ClaimName references the name of an entry in the\nVMI's spec.resourceClaims[] array. The referenced\nentry may use either resourceClaimName or\nresourceClaimTemplateName.",
                                         "type": "string"
                                       },
                                       "deviceName": {
@@ -2595,7 +2595,7 @@
                                         "type": "string"
                                       },
                                       "requestName": {
-                                        "description": "RequestName needs to be provided from resourceClaim.spec.devices.requests[].name where this\ndevice is requested",
+                                        "description": "RequestName specifies which request from the\nResourceClaim/ResourceClaimTemplate spec.devices.requests array this\nclaim request corresponds to.",
                                         "type": "string"
                                       },
                                       "tag": {
@@ -2745,8 +2745,39 @@
                                         "description": "If specified, the virtual network interface will be placed on the guests pci address with the specified PCI address. For example: 0000:81:01.10",
                                         "type": "string"
                                       },
+                                      "portRanges": {
+                                        "description": "List of port ranges to be forwarded to the virtual machine.\nMutually exclusive with ports. Only supported on masquerade interfaces.\nThis feature is in Alpha.",
+                                        "items": {
+                                          "description": "PortRange represents a range of ports to be forwarded to the virtual machine.\nAll fields are mandatory.",
+                                          "properties": {
+                                            "end": {
+                                              "description": "Last port of the range to expose for the virtual machine.\nThis must be a valid port number, 0 < x < 65536.\nMust be greater than or equal to start.",
+                                              "format": "int32",
+                                              "type": "integer"
+                                            },
+                                            "protocol": {
+                                              "description": "Required. Must be UDP or TCP.",
+                                              "type": "string"
+                                            },
+                                            "start": {
+                                              "description": "First port of the range to expose for the virtual machine.\nThis must be a valid port number, 0 < x < 65536.",
+                                              "format": "int32",
+                                              "type": "integer"
+                                            }
+                                          },
+                                          "required": [
+                                            "end",
+                                            "protocol",
+                                            "start"
+                                          ],
+                                          "type": "object",
+                                          "additionalProperties": false
+                                        },
+                                        "type": "array",
+                                        "x-kubernetes-list-type": "atomic"
+                                      },
                                       "ports": {
-                                        "description": "List of ports to be forwarded to the virtual machine.",
+                                        "description": "List of ports to be forwarded to the virtual machine.\nMutually exclusive with portRanges.",
                                         "items": {
                                           "description": "Port represents a port to expose from the virtual machine.\nDefault protocol TCP.\nThe port field is mandatory",
                                           "properties": {
@@ -3681,6 +3712,21 @@
                                 },
                                 "type": "object",
                                 "additionalProperties": false
+                              },
+                              "resourceClaim": {
+                                "description": "ResourceClaim represents a network resource requested\nvia a VMI spec.resourceClaims[] entry, backed by either a\nKubernetes ResourceClaim or ResourceClaimTemplate.\nThis field should only be configured if the NetworkDevicesWithDRA feature-gate is enabled.\nThis feature is in alpha.",
+                                "properties": {
+                                  "claimName": {
+                                    "description": "ClaimName references the name of an entry in the\nVMI's spec.resourceClaims[] array. The referenced\nentry may use either resourceClaimName or\nresourceClaimTemplateName.",
+                                    "type": "string"
+                                  },
+                                  "requestName": {
+                                    "description": "RequestName specifies which request from the\nResourceClaim/ResourceClaimTemplate spec.devices.requests array this\nclaim request corresponds to.",
+                                    "type": "string"
+                                  }
+                                },
+                                "type": "object",
+                                "additionalProperties": false
                               }
                             },
                             "required": [
@@ -3839,20 +3885,19 @@
                           "additionalProperties": false
                         },
                         "resourceClaims": {
-                          "description": "ResourceClaims define which ResourceClaims must be allocated\nand reserved before the VMI, hence virt-launcher pod is allowed to start. The resources\nwill be made available to the domain which consumes them\nby name.\n\nThis is an alpha field and requires enabling the\nDynamicResourceAllocation feature gate in kubernetes\n https://kubernetes.io/docs/concepts/scheduling-eviction/dynamic-resource-allocation/\nThis field should only be configured if one of the feature-gates GPUsWithDRA or HostDevicesWithDRA is enabled.\nThis feature is in alpha.",
+                          "description": "ResourceClaims define which ResourceClaims must be allocated\nand reserved before the VMI, hence virt-launcher pod is allowed to start. The resources\nwill be made available to the domain which consumes them\nby name.\n\nThis is an alpha field and requires enabling the\nDynamicResourceAllocation feature gate in kubernetes\n https://kubernetes.io/docs/concepts/scheduling-eviction/dynamic-resource-allocation/\nThis field should only be configured if one of the feature-gates GPUsWithDRA, HostDevicesWithDRA,\nor NetworkDevicesWithDRA is enabled.\nThis feature is in alpha.",
                           "items": {
-                            "description": "PodResourceClaim references exactly one ResourceClaim, either directly\nor by naming a ResourceClaimTemplate which is then turned into a ResourceClaim\nfor the pod.\n\nIt adds a name to it that uniquely identifies the ResourceClaim inside the Pod.\nContainers that need access to the ResourceClaim reference it with this name.",
                             "properties": {
                               "name": {
-                                "description": "Name uniquely identifies this resource claim inside the pod.\nThis must be a DNS_LABEL.",
+                                "description": "Name uniquely identifies this resource claim inside the VMI.\nThis field is required and must be a DNS_LABEL.",
                                 "type": "string"
                               },
                               "resourceClaimName": {
-                                "description": "ResourceClaimName is the name of a ResourceClaim object in the same\nnamespace as this pod.\n\nExactly one of ResourceClaimName and ResourceClaimTemplateName must\nbe set.",
+                                "description": "ResourceClaimName is the name of a ResourceClaim object in the same\nnamespace as this VMI.\n\nExactly one of ResourceClaimName and ResourceClaimTemplateName must\nbe set.",
                                 "type": "string"
                               },
                               "resourceClaimTemplateName": {
-                                "description": "ResourceClaimTemplateName is the name of a ResourceClaimTemplate\nobject in the same namespace as this pod.\n\nThe template will be used to create a new ResourceClaim, which will\nbe bound to this pod. When this pod is deleted, the ResourceClaim\nwill also be deleted. The pod name and resource name, along with a\ngenerated component, will be used to form a unique name for the\nResourceClaim, which will be recorded in pod.status.resourceClaimStatuses.\n\nThis field is immutable and no changes will be made to the\ncorresponding ResourceClaim by the control plane after creating the\nResourceClaim.\n\nExactly one of ResourceClaimName and ResourceClaimTemplateName must\nbe set.",
+                                "description": "ResourceClaimTemplateName is the name of a ResourceClaimTemplate\nobject in the same namespace as this VMI.\n\nThe template name is passed through to the generated virt-launcher Pod\nspec. From the Pod spec, the template is used to create a new\nResourceClaim, which is bound to the virt-launcher Pod. When the\nvirt-launcher Pod is deleted, the ResourceClaim is also deleted. The\ngenerated ResourceClaim name is unique and is recorded in\npod.status.resourceClaimStatuses.\n\nExactly one of ResourceClaimName and ResourceClaimTemplateName must\nbe set.",
                                 "type": "string"
                               }
                             },
@@ -3870,6 +3915,10 @@
                         },
                         "schedulerName": {
                           "description": "If specified, the VMI will be dispatched by specified scheduler.\nIf not specified, the VMI will be dispatched by default scheduler.",
+                          "type": "string"
+                        },
+                        "serviceAccountName": {
+                          "description": "ServiceAccountName is the name of the ServiceAccount to use to run the\nvirt-launcher pod. This sets pod.spec.serviceAccountName but does NOT\nautomatically expose the service account token to the VM guest.\nTo expose the token to the VM, use a serviceAccount volume.",
                           "type": "string"
                         },
                         "startStrategy": {

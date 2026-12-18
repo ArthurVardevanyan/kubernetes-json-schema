@@ -47,6 +47,10 @@
           "minimum": 1,
           "type": "integer"
         },
+        "interruptMode": {
+          "description": "InterruptMode controls whether SPDK runs in interrupt mode (true) or poll mode (false).\nIn interrupt mode, SPDK reactors only consume CPU when processing I/O, dramatically\nreducing idle CPU usage. In poll mode, reactors spin at 100% CPU per core for lowest\nlatency under heavy I/O workloads.\nIf not set, defaults to true (interrupt mode).",
+          "type": "boolean"
+        },
         "labels": {
           "additionalProperties": {
             "type": "string"
@@ -87,6 +91,10 @@
                 "grpc": {
                   "description": "GRPC specifies a GRPC HealthCheckRequest.",
                   "properties": {
+                    "mode": {
+                      "description": "mode specifies the connection mode for the gRPC health probe.\nSet to \"TLS\" to use TLS without certificate verification.\nSet to \"Plaintext\" to use a plaintext (insecure) connection explicitly.\nIf not specified, the probe uses a plaintext (insecure) connection.",
+                      "type": "string"
+                    },
                     "port": {
                       "description": "Port number of the gRPC service. Number must be in the range 1 to 65535.",
                       "format": "int32",
@@ -150,6 +158,10 @@
                       ],
                       "description": "Name or number of the port to access on the container.\nNumber must be in the range 1 to 65535.\nName must be an IANA_SVC_NAME.",
                       "x-kubernetes-int-or-string": true
+                    },
+                    "protocol": {
+                      "description": "Protocol selects the wire protocol for the probe connection.\nNil defaults to HTTP/1.1.",
+                      "type": "string"
                     },
                     "scheme": {
                       "description": "Scheme to use for connecting to the host.\nDefaults to HTTP.",
@@ -1010,11 +1022,6 @@
           "type": "object",
           "additionalProperties": false
         },
-        "pool": {
-          "description": "Pool is the RADOS pool where NVMe-oF configuration is stored",
-          "minLength": 1,
-          "type": "string"
-        },
         "ports": {
           "description": "Ports configuration for the NVMe-oF gateway",
           "properties": {
@@ -1122,8 +1129,7 @@
       },
       "required": [
         "group",
-        "instances",
-        "pool"
+        "instances"
       ],
       "type": "object",
       "additionalProperties": false
@@ -1182,7 +1188,7 @@
                 "type": "string"
               },
               "type": {
-                "description": "ConditionType represent a resource's status",
+                "description": "ConditionType represents a resource's status",
                 "type": "string"
               }
             },
@@ -1190,6 +1196,11 @@
             "additionalProperties": false
           },
           "type": "array"
+        },
+        "message": {
+          "maxLength": 500,
+          "minLength": 1,
+          "type": "string"
         },
         "observedGeneration": {
           "description": "ObservedGeneration is the latest generation observed by the controller.",

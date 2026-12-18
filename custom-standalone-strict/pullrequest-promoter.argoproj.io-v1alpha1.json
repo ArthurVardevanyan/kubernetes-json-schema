@@ -1,5 +1,5 @@
 {
-  "description": "PullRequest is the Schema for the pullrequests API",
+  "description": "PullRequest is the Schema for the pullrequests API\nOnce recorded, the SHA can be neither replaced nor cleared: a resource merges at most once, so any\nlater disagreement is provider inconsistency or a status write built from a stale informer read, and\nhonoring it would strand the promotion history note already written against the original SHA. Such a\nwrite is rejected rather than merged, which surfaces as a failed status apply and a retry.",
   "externalDocs": {
     "description": "CRD reference (examples and behavior)",
     "url": "https://gitops-promoter.readthedocs.io/en/stable/crd-specs/#pullrequest"
@@ -224,7 +224,7 @@
           "x-kubernetes-list-type": "map"
         },
         "externallyMergedOrClosed": {
-          "description": "ExternallyMergedOrClosed indicates that the pull request is no longer open on the SCM while the\nresource still desired it open (spec.state is \"open\"): either it was merged or closed outside the\ncontroller, or it was closed on the SCM because the PullRequest resource was deleted (finalizer)\nand a subsequent sync observed it missing. The controller does not distinguish those cases here.\nWhen true, the State field will be empty (\"\") since we cannot tell merge vs. close from the provider.\nThe PullRequest resource will be deleted after this flag is set when possible, but the status is\npreserved in the owning ChangeTransferPolicy to maintain a record.",
+          "description": "ExternallyMergedOrClosed indicated that the pull request was no longer open on the SCM while the\nresource still desired it open. The PullRequest controller no longer sets this field.\n\nDeprecated: Use status.state merged-or-closed or unknown instead. Existing values are preserved\nwhen copied to ChangeTransferPolicy status. This field may be removed in a future API revision.",
           "type": "boolean"
         },
         "id": {
@@ -236,6 +236,13 @@
           "maxLength": 63,
           "minLength": 1,
           "pattern": "^[a-zA-Z0-9]([a-zA-Z0-9._-]*[a-zA-Z0-9])?$",
+          "type": "string"
+        },
+        "mergedTargetSha": {
+          "description": "MergedTargetSha is the SHA that spec.targetBranch points at after the merge, as reported by\nthe SCM. It is a merge commit only when the SCM created one; squash and fast-forward merges\nreport the resulting commit on the target branch instead.\nSet once by the PullRequest controller, either from the merge response for providers that\nreport the SHA there, or from a Get-by-ID lookup when FindOpen no longer finds the PR\n(external merges, and providers whose merge response omits the SHA). The value is write-once:\na resource merges at most once, so the controller never replaces a non-empty value, even if a\nprovider later reports a different SHA.",
+          "maxLength": 64,
+          "minLength": 40,
+          "pattern": "^([a-f0-9]{40}|[a-f0-9]{64})$",
           "type": "string"
         },
         "observedGeneration": {
@@ -258,7 +265,9 @@
             "",
             "closed",
             "merged",
-            "open"
+            "open",
+            "merged-or-closed",
+            "unknown"
           ],
           "type": "string"
         },
@@ -283,6 +292,26 @@
     {
       "message": "Cannot transition to 'closed' or 'merged' state when status.id is empty",
       "rule": "self.spec.state == 'open' || has(self.status.id) && self.status.id != \"\""
+    },
+    {
+      "message": "mergedTargetSha may only be set when status.state is merged",
+      "rule": "!has(self.status) || !has(self.status.mergedTargetSha) || (has(self.status.state) && self.status.state == 'merged')"
+    },
+    {
+      "message": "mergedTargetSha may not be set when status.state is merged-or-closed or unknown",
+      "rule": "!has(self.status) || !has(self.status.state) || self.status.state != 'merged-or-closed' && self.status.state != 'unknown' || !has(self.status.mergedTargetSha)"
+    },
+    {
+      "message": "mergedTargetSha is immutable once set",
+      "rule": "!has(oldSelf.status) || !has(oldSelf.status.mergedTargetSha) || (has(self.status) && has(self.status.mergedTargetSha) && self.status.mergedTargetSha == oldSelf.status.mergedTargetSha)"
+    },
+    {
+      "message": "spec is immutable once status.state is merged, closed, or merged-or-closed",
+      "rule": "!has(oldSelf.status) || !has(oldSelf.status.state) || !(oldSelf.status.state in ['merged', 'closed', 'merged-or-closed']) || self.spec == oldSelf.spec"
+    },
+    {
+      "message": "status.state is immutable once merged, closed, or unknown",
+      "rule": "!has(oldSelf.status) || !has(oldSelf.status.state) || !(oldSelf.status.state in ['merged', 'closed', 'unknown']) || self.status.state == oldSelf.status.state"
     }
   ]
 }

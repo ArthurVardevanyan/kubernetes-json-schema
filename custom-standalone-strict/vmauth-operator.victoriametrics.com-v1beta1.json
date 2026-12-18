@@ -1374,6 +1374,9 @@
         },
         "license": {
           "properties": {
+            "acceptEULA": {
+              "type": "boolean"
+            },
             "forceOffline": {
               "type": "boolean"
             },
@@ -2068,6 +2071,12 @@
                   },
                   "type": "object",
                   "additionalProperties": false
+                },
+                "headers": {
+                  "items": {
+                    "type": "string"
+                  },
+                  "type": "array"
                 }
               },
               "type": "object",

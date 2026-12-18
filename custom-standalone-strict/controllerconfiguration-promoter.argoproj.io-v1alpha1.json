@@ -177,25 +177,30 @@
                         "type": "object",
                         "x-kubernetes-validations": [
                           {
+                            "message": "exactly one of fastSlow, exponentialFailure or bucket must be specified",
+                            "rule": "(has(self.fastSlow)?1:0)+(has(self.exponentialFailure)?1:0)+(has(self.bucket)?1:0) == 1"
+                          },
+                          {
                             "message": "at most one of the fields in [fastSlow exponentialFailure bucket] may be set",
-                            "rule": "[has(self.fastSlow),has(self.exponentialFailure),has(self.bucket)].filter(x,x==true).size() <= 1"
+                            "rule": "(has(self.fastSlow)?1:0)+(has(self.exponentialFailure)?1:0)+(has(self.bucket)?1:0) <= 1"
                           }
                         ],
                         "additionalProperties": false
                       },
                       "maxItems": 3,
+                      "minItems": 1,
                       "type": "array"
                     }
                   },
                   "type": "object",
                   "x-kubernetes-validations": [
                     {
-                      "message": "at most one of the fields in [fastSlow exponentialFailure bucket maxOf] may be set",
-                      "rule": "[has(self.fastSlow),has(self.exponentialFailure),has(self.bucket),has(self.maxOf)].filter(x,x==true).size() <= 1"
+                      "message": "exactly one of the fields in [fastSlow exponentialFailure bucket maxOf] must be set",
+                      "rule": "(has(self.fastSlow)?1:0)+(has(self.exponentialFailure)?1:0)+(has(self.bucket)?1:0)+(has(self.maxOf)?1:0) == 1"
                     },
                     {
                       "message": "at most one of the fields in [fastSlow exponentialFailure bucket] may be set",
-                      "rule": "[has(self.fastSlow),has(self.exponentialFailure),has(self.bucket)].filter(x,x==true).size() <= 1"
+                      "rule": "(has(self.fastSlow)?1:0)+(has(self.exponentialFailure)?1:0)+(has(self.bucket)?1:0) <= 1"
                     }
                   ],
                   "additionalProperties": false
@@ -374,25 +379,30 @@
                         "type": "object",
                         "x-kubernetes-validations": [
                           {
+                            "message": "exactly one of fastSlow, exponentialFailure or bucket must be specified",
+                            "rule": "(has(self.fastSlow)?1:0)+(has(self.exponentialFailure)?1:0)+(has(self.bucket)?1:0) == 1"
+                          },
+                          {
                             "message": "at most one of the fields in [fastSlow exponentialFailure bucket] may be set",
-                            "rule": "[has(self.fastSlow),has(self.exponentialFailure),has(self.bucket)].filter(x,x==true).size() <= 1"
+                            "rule": "(has(self.fastSlow)?1:0)+(has(self.exponentialFailure)?1:0)+(has(self.bucket)?1:0) <= 1"
                           }
                         ],
                         "additionalProperties": false
                       },
                       "maxItems": 3,
+                      "minItems": 1,
                       "type": "array"
                     }
                   },
                   "type": "object",
                   "x-kubernetes-validations": [
                     {
-                      "message": "at most one of the fields in [fastSlow exponentialFailure bucket maxOf] may be set",
-                      "rule": "[has(self.fastSlow),has(self.exponentialFailure),has(self.bucket),has(self.maxOf)].filter(x,x==true).size() <= 1"
+                      "message": "exactly one of the fields in [fastSlow exponentialFailure bucket maxOf] must be set",
+                      "rule": "(has(self.fastSlow)?1:0)+(has(self.exponentialFailure)?1:0)+(has(self.bucket)?1:0)+(has(self.maxOf)?1:0) == 1"
                     },
                     {
                       "message": "at most one of the fields in [fastSlow exponentialFailure bucket] may be set",
-                      "rule": "[has(self.fastSlow),has(self.exponentialFailure),has(self.bucket)].filter(x,x==true).size() <= 1"
+                      "rule": "(has(self.fastSlow)?1:0)+(has(self.exponentialFailure)?1:0)+(has(self.bucket)?1:0) <= 1"
                     }
                   ],
                   "additionalProperties": false
@@ -414,6 +424,224 @@
           "required": [
             "workQueue"
           ],
+          "type": "object",
+          "additionalProperties": false
+        },
+        "changeTransferPolicyHistory": {
+          "description": "ChangeTransferPolicyHistory contains the configuration for the ChangeTransferPolicyHistory controller,\nincluding WorkQueue settings that control reconciliation behavior.",
+          "properties": {
+            "workQueue": {
+              "description": "WorkQueue contains the work queue configuration for the ChangeTransferPolicyHistory controller.\nThis includes requeue duration, maximum concurrent reconciles, and rate limiter settings.",
+              "properties": {
+                "maxConcurrentReconciles": {
+                  "description": "MaxConcurrentReconciles defines the maximum number of concurrent reconcile operations\nthat can run for this controller. Higher values increase throughput but consume more\nresources.",
+                  "minimum": 1,
+                  "type": "integer"
+                },
+                "rateLimiter": {
+                  "description": "RateLimiter defines the rate limiting strategy for the controller's work queue.\nRate limiting controls how quickly failed reconciliations are retried and helps\nprevent overwhelming external APIs or systems.",
+                  "properties": {
+                    "bucket": {
+                      "description": "Bucket rate limiter uses a token bucket algorithm to control request rate.\nAllows bursts while maintaining an average rate limit.",
+                      "properties": {
+                        "bucket": {
+                          "description": "Bucket is the maximum number of tokens that can be accumulated in the bucket.\nThis defines the maximum burst size - how many operations can occur in rapid\nsuccession before rate limiting takes effect. Must be non-negative.",
+                          "minimum": 0,
+                          "type": "integer"
+                        },
+                        "qps": {
+                          "description": "Qps (queries per second) is the rate at which tokens are added to the bucket.\nThis defines the sustained rate limit for operations. Must be non-negative.",
+                          "minimum": 0,
+                          "type": "integer"
+                        }
+                      },
+                      "required": [
+                        "bucket",
+                        "qps"
+                      ],
+                      "type": "object",
+                      "additionalProperties": false
+                    },
+                    "exponentialFailure": {
+                      "description": "ExponentialFailure rate limiter increases delay exponentially with each failure.\nStandard approach for backing off when operations fail repeatedly.",
+                      "properties": {
+                        "baseDelay": {
+                          "description": "BaseDelay is the initial delay after the first failure. Subsequent failures will exponentially\nincrease this delay (2x, 4x, 8x, etc.) until MaxDelay is reached.\nFormat follows Go's time.Duration syntax (e.g., \"1s\" for 1 second).",
+                          "type": "string"
+                        },
+                        "maxDelay": {
+                          "description": "MaxDelay is the maximum delay between retry attempts. Once the exponential backoff reaches\nthis value, all subsequent retries will use this delay.\nFormat follows Go's time.Duration syntax (e.g., \"1m\" for 1 minute).",
+                          "type": "string"
+                        }
+                      },
+                      "required": [
+                        "baseDelay",
+                        "maxDelay"
+                      ],
+                      "type": "object",
+                      "additionalProperties": false
+                    },
+                    "fastSlow": {
+                      "description": "FastSlow rate limiter provides fast retries initially, then switches to slow retries.\nUseful for quickly retrying transient errors while backing off for persistent failures.",
+                      "properties": {
+                        "fastDelay": {
+                          "description": "FastDelay is the delay used for the first MaxFastAttempts retry attempts.\nFormat follows Go's time.Duration syntax (e.g., \"100ms\" for 100 milliseconds).",
+                          "type": "string"
+                        },
+                        "maxFastAttempts": {
+                          "description": "MaxFastAttempts is the number of retry attempts that use FastDelay before switching to SlowDelay.\nMust be at least 1.",
+                          "minimum": 1,
+                          "type": "integer"
+                        },
+                        "slowDelay": {
+                          "description": "SlowDelay is the delay used for retry attempts after MaxFastAttempts have been exhausted.\nFormat follows Go's time.Duration syntax (e.g., \"10s\" for 10 seconds).",
+                          "type": "string"
+                        }
+                      },
+                      "required": [
+                        "fastDelay",
+                        "maxFastAttempts",
+                        "slowDelay"
+                      ],
+                      "type": "object",
+                      "additionalProperties": false
+                    },
+                    "maxOf": {
+                      "description": "MaxOf allows combining multiple rate limiters, where the maximum delay from all\nlimiters is used. This enables sophisticated rate limiting that respects multiple\nconstraints simultaneously (e.g., both per-item exponential backoff and global rate limits).",
+                      "items": {
+                        "description": "RateLimiterTypes defines the different algorithms available for rate limiting.\n\nExactly one of the three rate limiter types must be specified:\n  - FastSlow: Quick retry for transient errors, then slower retry for persistent failures\n  - ExponentialFailure: Standard exponential backoff for repeated failures\n  - Bucket: Token bucket algorithm for controlling overall request rate\n\nSee https://pkg.go.dev/k8s.io/client-go/util/workqueue for implementation details.",
+                        "properties": {
+                          "bucket": {
+                            "description": "Bucket rate limiter uses a token bucket algorithm to control request rate.\nAllows bursts while maintaining an average rate limit.",
+                            "properties": {
+                              "bucket": {
+                                "description": "Bucket is the maximum number of tokens that can be accumulated in the bucket.\nThis defines the maximum burst size - how many operations can occur in rapid\nsuccession before rate limiting takes effect. Must be non-negative.",
+                                "minimum": 0,
+                                "type": "integer"
+                              },
+                              "qps": {
+                                "description": "Qps (queries per second) is the rate at which tokens are added to the bucket.\nThis defines the sustained rate limit for operations. Must be non-negative.",
+                                "minimum": 0,
+                                "type": "integer"
+                              }
+                            },
+                            "required": [
+                              "bucket",
+                              "qps"
+                            ],
+                            "type": "object",
+                            "additionalProperties": false
+                          },
+                          "exponentialFailure": {
+                            "description": "ExponentialFailure rate limiter increases delay exponentially with each failure.\nStandard approach for backing off when operations fail repeatedly.",
+                            "properties": {
+                              "baseDelay": {
+                                "description": "BaseDelay is the initial delay after the first failure. Subsequent failures will exponentially\nincrease this delay (2x, 4x, 8x, etc.) until MaxDelay is reached.\nFormat follows Go's time.Duration syntax (e.g., \"1s\" for 1 second).",
+                                "type": "string"
+                              },
+                              "maxDelay": {
+                                "description": "MaxDelay is the maximum delay between retry attempts. Once the exponential backoff reaches\nthis value, all subsequent retries will use this delay.\nFormat follows Go's time.Duration syntax (e.g., \"1m\" for 1 minute).",
+                                "type": "string"
+                              }
+                            },
+                            "required": [
+                              "baseDelay",
+                              "maxDelay"
+                            ],
+                            "type": "object",
+                            "additionalProperties": false
+                          },
+                          "fastSlow": {
+                            "description": "FastSlow rate limiter provides fast retries initially, then switches to slow retries.\nUseful for quickly retrying transient errors while backing off for persistent failures.",
+                            "properties": {
+                              "fastDelay": {
+                                "description": "FastDelay is the delay used for the first MaxFastAttempts retry attempts.\nFormat follows Go's time.Duration syntax (e.g., \"100ms\" for 100 milliseconds).",
+                                "type": "string"
+                              },
+                              "maxFastAttempts": {
+                                "description": "MaxFastAttempts is the number of retry attempts that use FastDelay before switching to SlowDelay.\nMust be at least 1.",
+                                "minimum": 1,
+                                "type": "integer"
+                              },
+                              "slowDelay": {
+                                "description": "SlowDelay is the delay used for retry attempts after MaxFastAttempts have been exhausted.\nFormat follows Go's time.Duration syntax (e.g., \"10s\" for 10 seconds).",
+                                "type": "string"
+                              }
+                            },
+                            "required": [
+                              "fastDelay",
+                              "maxFastAttempts",
+                              "slowDelay"
+                            ],
+                            "type": "object",
+                            "additionalProperties": false
+                          }
+                        },
+                        "type": "object",
+                        "x-kubernetes-validations": [
+                          {
+                            "message": "exactly one of fastSlow, exponentialFailure or bucket must be specified",
+                            "rule": "(has(self.fastSlow)?1:0)+(has(self.exponentialFailure)?1:0)+(has(self.bucket)?1:0) == 1"
+                          },
+                          {
+                            "message": "at most one of the fields in [fastSlow exponentialFailure bucket] may be set",
+                            "rule": "(has(self.fastSlow)?1:0)+(has(self.exponentialFailure)?1:0)+(has(self.bucket)?1:0) <= 1"
+                          }
+                        ],
+                        "additionalProperties": false
+                      },
+                      "maxItems": 3,
+                      "minItems": 1,
+                      "type": "array"
+                    }
+                  },
+                  "type": "object",
+                  "x-kubernetes-validations": [
+                    {
+                      "message": "exactly one of the fields in [fastSlow exponentialFailure bucket maxOf] must be set",
+                      "rule": "(has(self.fastSlow)?1:0)+(has(self.exponentialFailure)?1:0)+(has(self.bucket)?1:0)+(has(self.maxOf)?1:0) == 1"
+                    },
+                    {
+                      "message": "at most one of the fields in [fastSlow exponentialFailure bucket] may be set",
+                      "rule": "(has(self.fastSlow)?1:0)+(has(self.exponentialFailure)?1:0)+(has(self.bucket)?1:0) <= 1"
+                    }
+                  ],
+                  "additionalProperties": false
+                },
+                "requeueDuration": {
+                  "description": "RequeueDuration specifies how frequently resources should be requeued for automatic reconciliation.\nThis creates a periodic reconciliation loop that ensures the desired state is maintained even\nwithout external triggers. Format follows Go's time.Duration syntax (e.g., \"5m\" for 5 minutes).",
+                  "type": "string"
+                }
+              },
+              "required": [
+                "maxConcurrentReconciles",
+                "rateLimiter",
+                "requeueDuration"
+              ],
+              "type": "object",
+              "additionalProperties": false
+            }
+          },
+          "required": [
+            "workQueue"
+          ],
+          "type": "object",
+          "additionalProperties": false
+        },
+        "clusterScmProvider": {
+          "default": {},
+          "description": "ClusterScmProvider contains the configuration for ClusterScmProvider support.",
+          "properties": {
+            "mode": {
+              "default": "Enabled",
+              "description": "Mode enables or disables ClusterScmProvider support. When Disabled, ClusterScmProviders are not watched\nand references to them fail. Requires a controller restart.",
+              "enum": [
+                "Enabled",
+                "Disabled"
+              ],
+              "type": "string"
+            }
+          },
           "type": "object",
           "additionalProperties": false
         },
@@ -570,25 +798,231 @@
                         "type": "object",
                         "x-kubernetes-validations": [
                           {
+                            "message": "exactly one of fastSlow, exponentialFailure or bucket must be specified",
+                            "rule": "(has(self.fastSlow)?1:0)+(has(self.exponentialFailure)?1:0)+(has(self.bucket)?1:0) == 1"
+                          },
+                          {
                             "message": "at most one of the fields in [fastSlow exponentialFailure bucket] may be set",
-                            "rule": "[has(self.fastSlow),has(self.exponentialFailure),has(self.bucket)].filter(x,x==true).size() <= 1"
+                            "rule": "(has(self.fastSlow)?1:0)+(has(self.exponentialFailure)?1:0)+(has(self.bucket)?1:0) <= 1"
                           }
                         ],
                         "additionalProperties": false
                       },
                       "maxItems": 3,
+                      "minItems": 1,
                       "type": "array"
                     }
                   },
                   "type": "object",
                   "x-kubernetes-validations": [
                     {
-                      "message": "at most one of the fields in [fastSlow exponentialFailure bucket maxOf] may be set",
-                      "rule": "[has(self.fastSlow),has(self.exponentialFailure),has(self.bucket),has(self.maxOf)].filter(x,x==true).size() <= 1"
+                      "message": "exactly one of the fields in [fastSlow exponentialFailure bucket maxOf] must be set",
+                      "rule": "(has(self.fastSlow)?1:0)+(has(self.exponentialFailure)?1:0)+(has(self.bucket)?1:0)+(has(self.maxOf)?1:0) == 1"
                     },
                     {
                       "message": "at most one of the fields in [fastSlow exponentialFailure bucket] may be set",
-                      "rule": "[has(self.fastSlow),has(self.exponentialFailure),has(self.bucket)].filter(x,x==true).size() <= 1"
+                      "rule": "(has(self.fastSlow)?1:0)+(has(self.exponentialFailure)?1:0)+(has(self.bucket)?1:0) <= 1"
+                    }
+                  ],
+                  "additionalProperties": false
+                },
+                "requeueDuration": {
+                  "description": "RequeueDuration specifies how frequently resources should be requeued for automatic reconciliation.\nThis creates a periodic reconciliation loop that ensures the desired state is maintained even\nwithout external triggers. Format follows Go's time.Duration syntax (e.g., \"5m\" for 5 minutes).",
+                  "type": "string"
+                }
+              },
+              "required": [
+                "maxConcurrentReconciles",
+                "rateLimiter",
+                "requeueDuration"
+              ],
+              "type": "object",
+              "additionalProperties": false
+            }
+          },
+          "required": [
+            "workQueue"
+          ],
+          "type": "object",
+          "additionalProperties": false
+        },
+        "dependentsSuccessfulCommitStatus": {
+          "description": "DependentsSuccessfulCommitStatus contains the configuration for the DependentsSuccessfulCommitStatus controller,\nincluding WorkQueue settings that control reconciliation behavior.",
+          "properties": {
+            "workQueue": {
+              "description": "WorkQueue contains the work queue configuration for the DependentsSuccessfulCommitStatus controller.\nThis includes requeue duration, maximum concurrent reconciles, and rate limiter settings.",
+              "properties": {
+                "maxConcurrentReconciles": {
+                  "description": "MaxConcurrentReconciles defines the maximum number of concurrent reconcile operations\nthat can run for this controller. Higher values increase throughput but consume more\nresources.",
+                  "minimum": 1,
+                  "type": "integer"
+                },
+                "rateLimiter": {
+                  "description": "RateLimiter defines the rate limiting strategy for the controller's work queue.\nRate limiting controls how quickly failed reconciliations are retried and helps\nprevent overwhelming external APIs or systems.",
+                  "properties": {
+                    "bucket": {
+                      "description": "Bucket rate limiter uses a token bucket algorithm to control request rate.\nAllows bursts while maintaining an average rate limit.",
+                      "properties": {
+                        "bucket": {
+                          "description": "Bucket is the maximum number of tokens that can be accumulated in the bucket.\nThis defines the maximum burst size - how many operations can occur in rapid\nsuccession before rate limiting takes effect. Must be non-negative.",
+                          "minimum": 0,
+                          "type": "integer"
+                        },
+                        "qps": {
+                          "description": "Qps (queries per second) is the rate at which tokens are added to the bucket.\nThis defines the sustained rate limit for operations. Must be non-negative.",
+                          "minimum": 0,
+                          "type": "integer"
+                        }
+                      },
+                      "required": [
+                        "bucket",
+                        "qps"
+                      ],
+                      "type": "object",
+                      "additionalProperties": false
+                    },
+                    "exponentialFailure": {
+                      "description": "ExponentialFailure rate limiter increases delay exponentially with each failure.\nStandard approach for backing off when operations fail repeatedly.",
+                      "properties": {
+                        "baseDelay": {
+                          "description": "BaseDelay is the initial delay after the first failure. Subsequent failures will exponentially\nincrease this delay (2x, 4x, 8x, etc.) until MaxDelay is reached.\nFormat follows Go's time.Duration syntax (e.g., \"1s\" for 1 second).",
+                          "type": "string"
+                        },
+                        "maxDelay": {
+                          "description": "MaxDelay is the maximum delay between retry attempts. Once the exponential backoff reaches\nthis value, all subsequent retries will use this delay.\nFormat follows Go's time.Duration syntax (e.g., \"1m\" for 1 minute).",
+                          "type": "string"
+                        }
+                      },
+                      "required": [
+                        "baseDelay",
+                        "maxDelay"
+                      ],
+                      "type": "object",
+                      "additionalProperties": false
+                    },
+                    "fastSlow": {
+                      "description": "FastSlow rate limiter provides fast retries initially, then switches to slow retries.\nUseful for quickly retrying transient errors while backing off for persistent failures.",
+                      "properties": {
+                        "fastDelay": {
+                          "description": "FastDelay is the delay used for the first MaxFastAttempts retry attempts.\nFormat follows Go's time.Duration syntax (e.g., \"100ms\" for 100 milliseconds).",
+                          "type": "string"
+                        },
+                        "maxFastAttempts": {
+                          "description": "MaxFastAttempts is the number of retry attempts that use FastDelay before switching to SlowDelay.\nMust be at least 1.",
+                          "minimum": 1,
+                          "type": "integer"
+                        },
+                        "slowDelay": {
+                          "description": "SlowDelay is the delay used for retry attempts after MaxFastAttempts have been exhausted.\nFormat follows Go's time.Duration syntax (e.g., \"10s\" for 10 seconds).",
+                          "type": "string"
+                        }
+                      },
+                      "required": [
+                        "fastDelay",
+                        "maxFastAttempts",
+                        "slowDelay"
+                      ],
+                      "type": "object",
+                      "additionalProperties": false
+                    },
+                    "maxOf": {
+                      "description": "MaxOf allows combining multiple rate limiters, where the maximum delay from all\nlimiters is used. This enables sophisticated rate limiting that respects multiple\nconstraints simultaneously (e.g., both per-item exponential backoff and global rate limits).",
+                      "items": {
+                        "description": "RateLimiterTypes defines the different algorithms available for rate limiting.\n\nExactly one of the three rate limiter types must be specified:\n  - FastSlow: Quick retry for transient errors, then slower retry for persistent failures\n  - ExponentialFailure: Standard exponential backoff for repeated failures\n  - Bucket: Token bucket algorithm for controlling overall request rate\n\nSee https://pkg.go.dev/k8s.io/client-go/util/workqueue for implementation details.",
+                        "properties": {
+                          "bucket": {
+                            "description": "Bucket rate limiter uses a token bucket algorithm to control request rate.\nAllows bursts while maintaining an average rate limit.",
+                            "properties": {
+                              "bucket": {
+                                "description": "Bucket is the maximum number of tokens that can be accumulated in the bucket.\nThis defines the maximum burst size - how many operations can occur in rapid\nsuccession before rate limiting takes effect. Must be non-negative.",
+                                "minimum": 0,
+                                "type": "integer"
+                              },
+                              "qps": {
+                                "description": "Qps (queries per second) is the rate at which tokens are added to the bucket.\nThis defines the sustained rate limit for operations. Must be non-negative.",
+                                "minimum": 0,
+                                "type": "integer"
+                              }
+                            },
+                            "required": [
+                              "bucket",
+                              "qps"
+                            ],
+                            "type": "object",
+                            "additionalProperties": false
+                          },
+                          "exponentialFailure": {
+                            "description": "ExponentialFailure rate limiter increases delay exponentially with each failure.\nStandard approach for backing off when operations fail repeatedly.",
+                            "properties": {
+                              "baseDelay": {
+                                "description": "BaseDelay is the initial delay after the first failure. Subsequent failures will exponentially\nincrease this delay (2x, 4x, 8x, etc.) until MaxDelay is reached.\nFormat follows Go's time.Duration syntax (e.g., \"1s\" for 1 second).",
+                                "type": "string"
+                              },
+                              "maxDelay": {
+                                "description": "MaxDelay is the maximum delay between retry attempts. Once the exponential backoff reaches\nthis value, all subsequent retries will use this delay.\nFormat follows Go's time.Duration syntax (e.g., \"1m\" for 1 minute).",
+                                "type": "string"
+                              }
+                            },
+                            "required": [
+                              "baseDelay",
+                              "maxDelay"
+                            ],
+                            "type": "object",
+                            "additionalProperties": false
+                          },
+                          "fastSlow": {
+                            "description": "FastSlow rate limiter provides fast retries initially, then switches to slow retries.\nUseful for quickly retrying transient errors while backing off for persistent failures.",
+                            "properties": {
+                              "fastDelay": {
+                                "description": "FastDelay is the delay used for the first MaxFastAttempts retry attempts.\nFormat follows Go's time.Duration syntax (e.g., \"100ms\" for 100 milliseconds).",
+                                "type": "string"
+                              },
+                              "maxFastAttempts": {
+                                "description": "MaxFastAttempts is the number of retry attempts that use FastDelay before switching to SlowDelay.\nMust be at least 1.",
+                                "minimum": 1,
+                                "type": "integer"
+                              },
+                              "slowDelay": {
+                                "description": "SlowDelay is the delay used for retry attempts after MaxFastAttempts have been exhausted.\nFormat follows Go's time.Duration syntax (e.g., \"10s\" for 10 seconds).",
+                                "type": "string"
+                              }
+                            },
+                            "required": [
+                              "fastDelay",
+                              "maxFastAttempts",
+                              "slowDelay"
+                            ],
+                            "type": "object",
+                            "additionalProperties": false
+                          }
+                        },
+                        "type": "object",
+                        "x-kubernetes-validations": [
+                          {
+                            "message": "exactly one of fastSlow, exponentialFailure or bucket must be specified",
+                            "rule": "(has(self.fastSlow)?1:0)+(has(self.exponentialFailure)?1:0)+(has(self.bucket)?1:0) == 1"
+                          },
+                          {
+                            "message": "at most one of the fields in [fastSlow exponentialFailure bucket] may be set",
+                            "rule": "(has(self.fastSlow)?1:0)+(has(self.exponentialFailure)?1:0)+(has(self.bucket)?1:0) <= 1"
+                          }
+                        ],
+                        "additionalProperties": false
+                      },
+                      "maxItems": 3,
+                      "minItems": 1,
+                      "type": "array"
+                    }
+                  },
+                  "type": "object",
+                  "x-kubernetes-validations": [
+                    {
+                      "message": "exactly one of the fields in [fastSlow exponentialFailure bucket maxOf] must be set",
+                      "rule": "(has(self.fastSlow)?1:0)+(has(self.exponentialFailure)?1:0)+(has(self.bucket)?1:0)+(has(self.maxOf)?1:0) == 1"
+                    },
+                    {
+                      "message": "at most one of the fields in [fastSlow exponentialFailure bucket] may be set",
+                      "rule": "(has(self.fastSlow)?1:0)+(has(self.exponentialFailure)?1:0)+(has(self.bucket)?1:0) <= 1"
                     }
                   ],
                   "additionalProperties": false
@@ -766,25 +1200,30 @@
                         "type": "object",
                         "x-kubernetes-validations": [
                           {
+                            "message": "exactly one of fastSlow, exponentialFailure or bucket must be specified",
+                            "rule": "(has(self.fastSlow)?1:0)+(has(self.exponentialFailure)?1:0)+(has(self.bucket)?1:0) == 1"
+                          },
+                          {
                             "message": "at most one of the fields in [fastSlow exponentialFailure bucket] may be set",
-                            "rule": "[has(self.fastSlow),has(self.exponentialFailure),has(self.bucket)].filter(x,x==true).size() <= 1"
+                            "rule": "(has(self.fastSlow)?1:0)+(has(self.exponentialFailure)?1:0)+(has(self.bucket)?1:0) <= 1"
                           }
                         ],
                         "additionalProperties": false
                       },
                       "maxItems": 3,
+                      "minItems": 1,
                       "type": "array"
                     }
                   },
                   "type": "object",
                   "x-kubernetes-validations": [
                     {
-                      "message": "at most one of the fields in [fastSlow exponentialFailure bucket maxOf] may be set",
-                      "rule": "[has(self.fastSlow),has(self.exponentialFailure),has(self.bucket),has(self.maxOf)].filter(x,x==true).size() <= 1"
+                      "message": "exactly one of the fields in [fastSlow exponentialFailure bucket maxOf] must be set",
+                      "rule": "(has(self.fastSlow)?1:0)+(has(self.exponentialFailure)?1:0)+(has(self.bucket)?1:0)+(has(self.maxOf)?1:0) == 1"
                     },
                     {
                       "message": "at most one of the fields in [fastSlow exponentialFailure bucket] may be set",
-                      "rule": "[has(self.fastSlow),has(self.exponentialFailure),has(self.bucket)].filter(x,x==true).size() <= 1"
+                      "rule": "(has(self.fastSlow)?1:0)+(has(self.exponentialFailure)?1:0)+(has(self.bucket)?1:0) <= 1"
                     }
                   ],
                   "additionalProperties": false
@@ -815,6 +1254,32 @@
           "minLength": 1,
           "pattern": "^[a-zA-Z0-9]([a-zA-Z0-9._-]*[a-zA-Z0-9])?$",
           "type": "string"
+        },
+        "metrics": {
+          "default": {},
+          "description": "Metrics contains the configuration for the controller's Prometheus metrics.",
+          "properties": {
+            "labels": {
+              "default": {},
+              "description": "Labels controls which metrics carry selected Prometheus labels (not Kubernetes labels).",
+              "properties": {
+                "gitRepository": {
+                  "default": "All",
+                  "description": "GitRepository controls which of git_operations_total, git_operations_duration_seconds,\nscm_calls_total, and scm_calls_duration_seconds set the git_repository and\ngit_repository_namespace labels. These labels multiply series by the number of GitRepositories,\nand histograms multiply them again by their bucket count. The scm_calls_rate_limit_* gauges\nnever carry these labels.\nWhere a metric doesn't set the labels, the label names remain with empty values, aggregating\nseries across repositories.\nAll: all four metrics set the labels.\nCounters: only the two _total counters set them, so percentiles from the _duration_seconds\nhistograms stay available at much lower cardinality.\nNone: none of the four metrics set them.\nChanging this value resets the affected metrics.",
+                  "enum": [
+                    "All",
+                    "Counters",
+                    "None"
+                  ],
+                  "type": "string"
+                }
+              },
+              "type": "object",
+              "additionalProperties": false
+            }
+          },
+          "type": "object",
+          "additionalProperties": false
         },
         "promotionStrategy": {
           "description": "PromotionStrategy contains the configuration for the PromotionStrategy controller,\nincluding WorkQueue settings that control reconciliation behavior.",
@@ -969,25 +1434,30 @@
                         "type": "object",
                         "x-kubernetes-validations": [
                           {
+                            "message": "exactly one of fastSlow, exponentialFailure or bucket must be specified",
+                            "rule": "(has(self.fastSlow)?1:0)+(has(self.exponentialFailure)?1:0)+(has(self.bucket)?1:0) == 1"
+                          },
+                          {
                             "message": "at most one of the fields in [fastSlow exponentialFailure bucket] may be set",
-                            "rule": "[has(self.fastSlow),has(self.exponentialFailure),has(self.bucket)].filter(x,x==true).size() <= 1"
+                            "rule": "(has(self.fastSlow)?1:0)+(has(self.exponentialFailure)?1:0)+(has(self.bucket)?1:0) <= 1"
                           }
                         ],
                         "additionalProperties": false
                       },
                       "maxItems": 3,
+                      "minItems": 1,
                       "type": "array"
                     }
                   },
                   "type": "object",
                   "x-kubernetes-validations": [
                     {
-                      "message": "at most one of the fields in [fastSlow exponentialFailure bucket maxOf] may be set",
-                      "rule": "[has(self.fastSlow),has(self.exponentialFailure),has(self.bucket),has(self.maxOf)].filter(x,x==true).size() <= 1"
+                      "message": "exactly one of the fields in [fastSlow exponentialFailure bucket maxOf] must be set",
+                      "rule": "(has(self.fastSlow)?1:0)+(has(self.exponentialFailure)?1:0)+(has(self.bucket)?1:0)+(has(self.maxOf)?1:0) == 1"
                     },
                     {
                       "message": "at most one of the fields in [fastSlow exponentialFailure bucket] may be set",
-                      "rule": "[has(self.fastSlow),has(self.exponentialFailure),has(self.bucket)].filter(x,x==true).size() <= 1"
+                      "rule": "(has(self.fastSlow)?1:0)+(has(self.exponentialFailure)?1:0)+(has(self.bucket)?1:0) <= 1"
                     }
                   ],
                   "additionalProperties": false
@@ -1184,25 +1654,30 @@
                         "type": "object",
                         "x-kubernetes-validations": [
                           {
+                            "message": "exactly one of fastSlow, exponentialFailure or bucket must be specified",
+                            "rule": "(has(self.fastSlow)?1:0)+(has(self.exponentialFailure)?1:0)+(has(self.bucket)?1:0) == 1"
+                          },
+                          {
                             "message": "at most one of the fields in [fastSlow exponentialFailure bucket] may be set",
-                            "rule": "[has(self.fastSlow),has(self.exponentialFailure),has(self.bucket)].filter(x,x==true).size() <= 1"
+                            "rule": "(has(self.fastSlow)?1:0)+(has(self.exponentialFailure)?1:0)+(has(self.bucket)?1:0) <= 1"
                           }
                         ],
                         "additionalProperties": false
                       },
                       "maxItems": 3,
+                      "minItems": 1,
                       "type": "array"
                     }
                   },
                   "type": "object",
                   "x-kubernetes-validations": [
                     {
-                      "message": "at most one of the fields in [fastSlow exponentialFailure bucket maxOf] may be set",
-                      "rule": "[has(self.fastSlow),has(self.exponentialFailure),has(self.bucket),has(self.maxOf)].filter(x,x==true).size() <= 1"
+                      "message": "exactly one of the fields in [fastSlow exponentialFailure bucket maxOf] must be set",
+                      "rule": "(has(self.fastSlow)?1:0)+(has(self.exponentialFailure)?1:0)+(has(self.bucket)?1:0)+(has(self.maxOf)?1:0) == 1"
                     },
                     {
                       "message": "at most one of the fields in [fastSlow exponentialFailure bucket] may be set",
-                      "rule": "[has(self.fastSlow),has(self.exponentialFailure),has(self.bucket)].filter(x,x==true).size() <= 1"
+                      "rule": "(has(self.fastSlow)?1:0)+(has(self.exponentialFailure)?1:0)+(has(self.bucket)?1:0) <= 1"
                     }
                   ],
                   "additionalProperties": false
@@ -1223,6 +1698,207 @@
           },
           "required": [
             "template",
+            "workQueue"
+          ],
+          "type": "object",
+          "additionalProperties": false
+        },
+        "restoreActiveCommit": {
+          "description": "RestoreActiveCommit contains the configuration for the RestoreActiveCommit controller,\nincluding WorkQueue settings that control reconciliation behavior.",
+          "properties": {
+            "workQueue": {
+              "description": "WorkQueue contains the work queue configuration for the RestoreActiveCommit controller.\nThis includes requeue duration, maximum concurrent reconciles, and rate limiter settings.",
+              "properties": {
+                "maxConcurrentReconciles": {
+                  "description": "MaxConcurrentReconciles defines the maximum number of concurrent reconcile operations\nthat can run for this controller. Higher values increase throughput but consume more\nresources.",
+                  "minimum": 1,
+                  "type": "integer"
+                },
+                "rateLimiter": {
+                  "description": "RateLimiter defines the rate limiting strategy for the controller's work queue.\nRate limiting controls how quickly failed reconciliations are retried and helps\nprevent overwhelming external APIs or systems.",
+                  "properties": {
+                    "bucket": {
+                      "description": "Bucket rate limiter uses a token bucket algorithm to control request rate.\nAllows bursts while maintaining an average rate limit.",
+                      "properties": {
+                        "bucket": {
+                          "description": "Bucket is the maximum number of tokens that can be accumulated in the bucket.\nThis defines the maximum burst size - how many operations can occur in rapid\nsuccession before rate limiting takes effect. Must be non-negative.",
+                          "minimum": 0,
+                          "type": "integer"
+                        },
+                        "qps": {
+                          "description": "Qps (queries per second) is the rate at which tokens are added to the bucket.\nThis defines the sustained rate limit for operations. Must be non-negative.",
+                          "minimum": 0,
+                          "type": "integer"
+                        }
+                      },
+                      "required": [
+                        "bucket",
+                        "qps"
+                      ],
+                      "type": "object",
+                      "additionalProperties": false
+                    },
+                    "exponentialFailure": {
+                      "description": "ExponentialFailure rate limiter increases delay exponentially with each failure.\nStandard approach for backing off when operations fail repeatedly.",
+                      "properties": {
+                        "baseDelay": {
+                          "description": "BaseDelay is the initial delay after the first failure. Subsequent failures will exponentially\nincrease this delay (2x, 4x, 8x, etc.) until MaxDelay is reached.\nFormat follows Go's time.Duration syntax (e.g., \"1s\" for 1 second).",
+                          "type": "string"
+                        },
+                        "maxDelay": {
+                          "description": "MaxDelay is the maximum delay between retry attempts. Once the exponential backoff reaches\nthis value, all subsequent retries will use this delay.\nFormat follows Go's time.Duration syntax (e.g., \"1m\" for 1 minute).",
+                          "type": "string"
+                        }
+                      },
+                      "required": [
+                        "baseDelay",
+                        "maxDelay"
+                      ],
+                      "type": "object",
+                      "additionalProperties": false
+                    },
+                    "fastSlow": {
+                      "description": "FastSlow rate limiter provides fast retries initially, then switches to slow retries.\nUseful for quickly retrying transient errors while backing off for persistent failures.",
+                      "properties": {
+                        "fastDelay": {
+                          "description": "FastDelay is the delay used for the first MaxFastAttempts retry attempts.\nFormat follows Go's time.Duration syntax (e.g., \"100ms\" for 100 milliseconds).",
+                          "type": "string"
+                        },
+                        "maxFastAttempts": {
+                          "description": "MaxFastAttempts is the number of retry attempts that use FastDelay before switching to SlowDelay.\nMust be at least 1.",
+                          "minimum": 1,
+                          "type": "integer"
+                        },
+                        "slowDelay": {
+                          "description": "SlowDelay is the delay used for retry attempts after MaxFastAttempts have been exhausted.\nFormat follows Go's time.Duration syntax (e.g., \"10s\" for 10 seconds).",
+                          "type": "string"
+                        }
+                      },
+                      "required": [
+                        "fastDelay",
+                        "maxFastAttempts",
+                        "slowDelay"
+                      ],
+                      "type": "object",
+                      "additionalProperties": false
+                    },
+                    "maxOf": {
+                      "description": "MaxOf allows combining multiple rate limiters, where the maximum delay from all\nlimiters is used. This enables sophisticated rate limiting that respects multiple\nconstraints simultaneously (e.g., both per-item exponential backoff and global rate limits).",
+                      "items": {
+                        "description": "RateLimiterTypes defines the different algorithms available for rate limiting.\n\nExactly one of the three rate limiter types must be specified:\n  - FastSlow: Quick retry for transient errors, then slower retry for persistent failures\n  - ExponentialFailure: Standard exponential backoff for repeated failures\n  - Bucket: Token bucket algorithm for controlling overall request rate\n\nSee https://pkg.go.dev/k8s.io/client-go/util/workqueue for implementation details.",
+                        "properties": {
+                          "bucket": {
+                            "description": "Bucket rate limiter uses a token bucket algorithm to control request rate.\nAllows bursts while maintaining an average rate limit.",
+                            "properties": {
+                              "bucket": {
+                                "description": "Bucket is the maximum number of tokens that can be accumulated in the bucket.\nThis defines the maximum burst size - how many operations can occur in rapid\nsuccession before rate limiting takes effect. Must be non-negative.",
+                                "minimum": 0,
+                                "type": "integer"
+                              },
+                              "qps": {
+                                "description": "Qps (queries per second) is the rate at which tokens are added to the bucket.\nThis defines the sustained rate limit for operations. Must be non-negative.",
+                                "minimum": 0,
+                                "type": "integer"
+                              }
+                            },
+                            "required": [
+                              "bucket",
+                              "qps"
+                            ],
+                            "type": "object",
+                            "additionalProperties": false
+                          },
+                          "exponentialFailure": {
+                            "description": "ExponentialFailure rate limiter increases delay exponentially with each failure.\nStandard approach for backing off when operations fail repeatedly.",
+                            "properties": {
+                              "baseDelay": {
+                                "description": "BaseDelay is the initial delay after the first failure. Subsequent failures will exponentially\nincrease this delay (2x, 4x, 8x, etc.) until MaxDelay is reached.\nFormat follows Go's time.Duration syntax (e.g., \"1s\" for 1 second).",
+                                "type": "string"
+                              },
+                              "maxDelay": {
+                                "description": "MaxDelay is the maximum delay between retry attempts. Once the exponential backoff reaches\nthis value, all subsequent retries will use this delay.\nFormat follows Go's time.Duration syntax (e.g., \"1m\" for 1 minute).",
+                                "type": "string"
+                              }
+                            },
+                            "required": [
+                              "baseDelay",
+                              "maxDelay"
+                            ],
+                            "type": "object",
+                            "additionalProperties": false
+                          },
+                          "fastSlow": {
+                            "description": "FastSlow rate limiter provides fast retries initially, then switches to slow retries.\nUseful for quickly retrying transient errors while backing off for persistent failures.",
+                            "properties": {
+                              "fastDelay": {
+                                "description": "FastDelay is the delay used for the first MaxFastAttempts retry attempts.\nFormat follows Go's time.Duration syntax (e.g., \"100ms\" for 100 milliseconds).",
+                                "type": "string"
+                              },
+                              "maxFastAttempts": {
+                                "description": "MaxFastAttempts is the number of retry attempts that use FastDelay before switching to SlowDelay.\nMust be at least 1.",
+                                "minimum": 1,
+                                "type": "integer"
+                              },
+                              "slowDelay": {
+                                "description": "SlowDelay is the delay used for retry attempts after MaxFastAttempts have been exhausted.\nFormat follows Go's time.Duration syntax (e.g., \"10s\" for 10 seconds).",
+                                "type": "string"
+                              }
+                            },
+                            "required": [
+                              "fastDelay",
+                              "maxFastAttempts",
+                              "slowDelay"
+                            ],
+                            "type": "object",
+                            "additionalProperties": false
+                          }
+                        },
+                        "type": "object",
+                        "x-kubernetes-validations": [
+                          {
+                            "message": "exactly one of fastSlow, exponentialFailure or bucket must be specified",
+                            "rule": "(has(self.fastSlow)?1:0)+(has(self.exponentialFailure)?1:0)+(has(self.bucket)?1:0) == 1"
+                          },
+                          {
+                            "message": "at most one of the fields in [fastSlow exponentialFailure bucket] may be set",
+                            "rule": "(has(self.fastSlow)?1:0)+(has(self.exponentialFailure)?1:0)+(has(self.bucket)?1:0) <= 1"
+                          }
+                        ],
+                        "additionalProperties": false
+                      },
+                      "maxItems": 3,
+                      "minItems": 1,
+                      "type": "array"
+                    }
+                  },
+                  "type": "object",
+                  "x-kubernetes-validations": [
+                    {
+                      "message": "exactly one of the fields in [fastSlow exponentialFailure bucket maxOf] must be set",
+                      "rule": "(has(self.fastSlow)?1:0)+(has(self.exponentialFailure)?1:0)+(has(self.bucket)?1:0)+(has(self.maxOf)?1:0) == 1"
+                    },
+                    {
+                      "message": "at most one of the fields in [fastSlow exponentialFailure bucket] may be set",
+                      "rule": "(has(self.fastSlow)?1:0)+(has(self.exponentialFailure)?1:0)+(has(self.bucket)?1:0) <= 1"
+                    }
+                  ],
+                  "additionalProperties": false
+                },
+                "requeueDuration": {
+                  "description": "RequeueDuration specifies how frequently resources should be requeued for automatic reconciliation.\nThis creates a periodic reconciliation loop that ensures the desired state is maintained even\nwithout external triggers. Format follows Go's time.Duration syntax (e.g., \"5m\" for 5 minutes).",
+                  "type": "string"
+                }
+              },
+              "required": [
+                "maxConcurrentReconciles",
+                "rateLimiter",
+                "requeueDuration"
+              ],
+              "type": "object",
+              "additionalProperties": false
+            }
+          },
+          "required": [
             "workQueue"
           ],
           "type": "object",
@@ -1381,25 +2057,30 @@
                         "type": "object",
                         "x-kubernetes-validations": [
                           {
+                            "message": "exactly one of fastSlow, exponentialFailure or bucket must be specified",
+                            "rule": "(has(self.fastSlow)?1:0)+(has(self.exponentialFailure)?1:0)+(has(self.bucket)?1:0) == 1"
+                          },
+                          {
                             "message": "at most one of the fields in [fastSlow exponentialFailure bucket] may be set",
-                            "rule": "[has(self.fastSlow),has(self.exponentialFailure),has(self.bucket)].filter(x,x==true).size() <= 1"
+                            "rule": "(has(self.fastSlow)?1:0)+(has(self.exponentialFailure)?1:0)+(has(self.bucket)?1:0) <= 1"
                           }
                         ],
                         "additionalProperties": false
                       },
                       "maxItems": 3,
+                      "minItems": 1,
                       "type": "array"
                     }
                   },
                   "type": "object",
                   "x-kubernetes-validations": [
                     {
-                      "message": "at most one of the fields in [fastSlow exponentialFailure bucket maxOf] may be set",
-                      "rule": "[has(self.fastSlow),has(self.exponentialFailure),has(self.bucket),has(self.maxOf)].filter(x,x==true).size() <= 1"
+                      "message": "exactly one of the fields in [fastSlow exponentialFailure bucket maxOf] must be set",
+                      "rule": "(has(self.fastSlow)?1:0)+(has(self.exponentialFailure)?1:0)+(has(self.bucket)?1:0)+(has(self.maxOf)?1:0) == 1"
                     },
                     {
                       "message": "at most one of the fields in [fastSlow exponentialFailure bucket] may be set",
-                      "rule": "[has(self.fastSlow),has(self.exponentialFailure),has(self.bucket)].filter(x,x==true).size() <= 1"
+                      "rule": "(has(self.fastSlow)?1:0)+(has(self.exponentialFailure)?1:0)+(has(self.bucket)?1:0) <= 1"
                     }
                   ],
                   "additionalProperties": false
@@ -1423,6 +2104,15 @@
           ],
           "type": "object",
           "additionalProperties": false
+        },
+        "scope": {
+          "default": "Cluster",
+          "description": "Scope limits watches of namespaced resources: Cluster (all namespaces) or Namespace (controller namespace only).\nRequires a controller restart.",
+          "enum": [
+            "Cluster",
+            "Namespace"
+          ],
+          "type": "string"
         },
         "timedCommitStatus": {
           "description": "TimedCommitStatus contains the configuration for the TimedCommitStatus controller,\nincluding WorkQueue settings that control reconciliation behavior.",
@@ -1577,25 +2267,30 @@
                         "type": "object",
                         "x-kubernetes-validations": [
                           {
+                            "message": "exactly one of fastSlow, exponentialFailure or bucket must be specified",
+                            "rule": "(has(self.fastSlow)?1:0)+(has(self.exponentialFailure)?1:0)+(has(self.bucket)?1:0) == 1"
+                          },
+                          {
                             "message": "at most one of the fields in [fastSlow exponentialFailure bucket] may be set",
-                            "rule": "[has(self.fastSlow),has(self.exponentialFailure),has(self.bucket)].filter(x,x==true).size() <= 1"
+                            "rule": "(has(self.fastSlow)?1:0)+(has(self.exponentialFailure)?1:0)+(has(self.bucket)?1:0) <= 1"
                           }
                         ],
                         "additionalProperties": false
                       },
                       "maxItems": 3,
+                      "minItems": 1,
                       "type": "array"
                     }
                   },
                   "type": "object",
                   "x-kubernetes-validations": [
                     {
-                      "message": "at most one of the fields in [fastSlow exponentialFailure bucket maxOf] may be set",
-                      "rule": "[has(self.fastSlow),has(self.exponentialFailure),has(self.bucket),has(self.maxOf)].filter(x,x==true).size() <= 1"
+                      "message": "exactly one of the fields in [fastSlow exponentialFailure bucket maxOf] must be set",
+                      "rule": "(has(self.fastSlow)?1:0)+(has(self.exponentialFailure)?1:0)+(has(self.bucket)?1:0)+(has(self.maxOf)?1:0) == 1"
                     },
                     {
                       "message": "at most one of the fields in [fastSlow exponentialFailure bucket] may be set",
-                      "rule": "[has(self.fastSlow),has(self.exponentialFailure),has(self.bucket)].filter(x,x==true).size() <= 1"
+                      "rule": "(has(self.fastSlow)?1:0)+(has(self.exponentialFailure)?1:0)+(has(self.bucket)?1:0) <= 1"
                     }
                   ],
                   "additionalProperties": false
@@ -1623,6 +2318,15 @@
         "webRequestCommitStatus": {
           "description": "WebRequestCommitStatus contains the configuration for the WebRequestCommitStatus controller,\nincluding WorkQueue settings that control reconciliation behavior.",
           "properties": {
+            "namespaceMetadata": {
+              "default": "Enabled",
+              "description": "NamespaceMetadata enables or disables reading the Namespace for NamespaceMetadata in templates and expressions.\nWhen Disabled, Namespaces are not watched and NamespaceMetadata is empty.\nRequires a controller restart.",
+              "enum": [
+                "Enabled",
+                "Disabled"
+              ],
+              "type": "string"
+            },
             "workQueue": {
               "description": "WorkQueue contains the work queue configuration for the WebRequestCommitStatus controller.\nThis includes requeue duration, maximum concurrent reconciles, and rate limiter settings.",
               "properties": {
@@ -1773,25 +2477,30 @@
                         "type": "object",
                         "x-kubernetes-validations": [
                           {
+                            "message": "exactly one of fastSlow, exponentialFailure or bucket must be specified",
+                            "rule": "(has(self.fastSlow)?1:0)+(has(self.exponentialFailure)?1:0)+(has(self.bucket)?1:0) == 1"
+                          },
+                          {
                             "message": "at most one of the fields in [fastSlow exponentialFailure bucket] may be set",
-                            "rule": "[has(self.fastSlow),has(self.exponentialFailure),has(self.bucket)].filter(x,x==true).size() <= 1"
+                            "rule": "(has(self.fastSlow)?1:0)+(has(self.exponentialFailure)?1:0)+(has(self.bucket)?1:0) <= 1"
                           }
                         ],
                         "additionalProperties": false
                       },
                       "maxItems": 3,
+                      "minItems": 1,
                       "type": "array"
                     }
                   },
                   "type": "object",
                   "x-kubernetes-validations": [
                     {
-                      "message": "at most one of the fields in [fastSlow exponentialFailure bucket maxOf] may be set",
-                      "rule": "[has(self.fastSlow),has(self.exponentialFailure),has(self.bucket),has(self.maxOf)].filter(x,x==true).size() <= 1"
+                      "message": "exactly one of the fields in [fastSlow exponentialFailure bucket maxOf] must be set",
+                      "rule": "(has(self.fastSlow)?1:0)+(has(self.exponentialFailure)?1:0)+(has(self.bucket)?1:0)+(has(self.maxOf)?1:0) == 1"
                     },
                     {
                       "message": "at most one of the fields in [fastSlow exponentialFailure bucket] may be set",
-                      "rule": "[has(self.fastSlow),has(self.exponentialFailure),has(self.bucket)].filter(x,x==true).size() <= 1"
+                      "rule": "(has(self.fastSlow)?1:0)+(has(self.exponentialFailure)?1:0)+(has(self.bucket)?1:0) <= 1"
                     }
                   ],
                   "additionalProperties": false
@@ -1820,10 +2529,13 @@
       "required": [
         "argocdCommitStatus",
         "changeTransferPolicy",
+        "changeTransferPolicyHistory",
         "commitStatus",
+        "dependentsSuccessfulCommitStatus",
         "gitCommitStatus",
         "promotionStrategy",
         "pullRequest",
+        "restoreActiveCommit",
         "scheduledCommitStatus",
         "timedCommitStatus",
         "webRequestCommitStatus"

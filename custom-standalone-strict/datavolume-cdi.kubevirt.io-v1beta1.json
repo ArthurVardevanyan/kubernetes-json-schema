@@ -273,6 +273,10 @@
                   },
                   "type": "array"
                 },
+                "insecureSkipVerify": {
+                  "description": "InsecureSkipVerify is a flag to skip certificate verification for the HTTP endpoint",
+                  "type": "boolean"
+                },
                 "secretExtraHeaders": {
                   "description": "SecretExtraHeaders is a list of Secret references, each containing an extra HTTP header that may include sensitive information",
                   "items": {
@@ -433,6 +437,10 @@
               "properties": {
                 "backingFile": {
                   "description": "BackingFile is the path to the virtual hard disk to migrate from vCenter/ESXi",
+                  "type": "string"
+                },
+                "certConfigMap": {
+                  "description": "CertConfigMap provides a reference to a ConfigMap containing the certificate authority (CA) certificate for the vCenter or ESXi host",
                   "type": "string"
                 },
                 "extraArgs": {

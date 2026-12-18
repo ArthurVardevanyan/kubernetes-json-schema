@@ -33,7 +33,8 @@
                   "route",
                   "mirror",
                   "monitoring",
-                  "tls"
+                  "tls",
+                  "cache"
                 ],
                 "type": "string"
               },
@@ -1133,6 +1134,10 @@
         "configBundleSecret": {
           "description": "ConfigBundleSecret is the name of the Kubernetes `Secret` in the same namespace\nwhich contains the base Quay config and extra certs.",
           "type": "string"
+        },
+        "readOnly": {
+          "description": "ReadOnly controls the operator-managed read-only lifecycle for the registry.",
+          "type": "boolean"
         }
       },
       "type": "object",
@@ -1184,6 +1189,18 @@
           "description": "ObservedGeneration is the most recent generation observed by the controller.",
           "format": "int64",
           "type": "integer"
+        },
+        "readOnlyKeyID": {
+          "description": "ReadOnlyKeyID is the key ID of the operator-managed read-only service key.",
+          "type": "string"
+        },
+        "readOnlyPhase": {
+          "description": "ReadOnlyPhase is the current phase of the operator-managed read-only lifecycle.",
+          "type": "string"
+        },
+        "readOnlyUnsupportedImage": {
+          "description": "ReadOnlyUnsupportedImage records a Quay image that lacks required read-only hooks.",
+          "type": "string"
         },
         "registryEndpoint": {
           "description": "RegistryEndpoint is the external access point for the Quay registry.",

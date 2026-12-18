@@ -44,6 +44,19 @@
                   "type": "object",
                   "x-kubernetes-map-type": "atomic",
                   "additionalProperties": false
+                },
+                "nodePublishSecret": {
+                  "properties": {
+                    "name": {
+                      "type": "string"
+                    },
+                    "namespace": {
+                      "type": "string"
+                    }
+                  },
+                  "type": "object",
+                  "x-kubernetes-map-type": "atomic",
+                  "additionalProperties": false
                 }
               },
               "type": "object",
@@ -96,6 +109,19 @@
                   "type": "object",
                   "x-kubernetes-map-type": "atomic",
                   "additionalProperties": false
+                },
+                "nodePublishSecret": {
+                  "properties": {
+                    "name": {
+                      "type": "string"
+                    },
+                    "namespace": {
+                      "type": "string"
+                    }
+                  },
+                  "type": "object",
+                  "x-kubernetes-map-type": "atomic",
+                  "additionalProperties": false
                 }
               },
               "type": "object",
@@ -119,6 +145,19 @@
             "cephCsiSecrets": {
               "properties": {
                 "controllerPublishSecret": {
+                  "properties": {
+                    "name": {
+                      "type": "string"
+                    },
+                    "namespace": {
+                      "type": "string"
+                    }
+                  },
+                  "type": "object",
+                  "x-kubernetes-map-type": "atomic",
+                  "additionalProperties": false
+                },
+                "nodePublishSecret": {
                   "properties": {
                     "name": {
                       "type": "string"
@@ -156,7 +195,16 @@
       "additionalProperties": false
     },
     "status": {
-      "type": "object"
+      "properties": {
+        "message": {
+          "type": "string"
+        },
+        "phase": {
+          "type": "string"
+        }
+      },
+      "type": "object",
+      "additionalProperties": false
     }
   },
   "type": "object"

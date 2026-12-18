@@ -53,12 +53,32 @@
           },
           "type": "array"
         },
+        "evaluationFilter": {
+          "description": "EvaluationFilter pre-filters which entities the policy evaluates.",
+          "properties": {
+            "skipContainerTypes": {
+              "description": "SkipContainerTypes lists container kinds to skip during evaluation.",
+              "items": {
+                "description": "ContainerType lists container kinds a policy may skip during evaluation.",
+                "enum": [
+                  "REGULAR",
+                  "INIT"
+                ],
+                "type": "string"
+              },
+              "type": "array"
+            }
+          },
+          "type": "object",
+          "additionalProperties": false
+        },
         "eventSource": {
           "description": "EventSource describes which events should trigger execution of this policy",
           "enum": [
             "NOT_APPLICABLE",
             "DEPLOYMENT_EVENT",
-            "AUDIT_LOG_EVENT"
+            "AUDIT_LOG_EVENT",
+            "NODE_EVENT"
           ],
           "type": "string"
         },
@@ -77,6 +97,18 @@
                         "description": "Cluster is either the name or the ID of the cluster that this scope applies to",
                         "type": "string"
                       },
+                      "clusterLabel": {
+                        "properties": {
+                          "key": {
+                            "type": "string"
+                          },
+                          "value": {
+                            "type": "string"
+                          }
+                        },
+                        "type": "object",
+                        "additionalProperties": false
+                      },
                       "label": {
                         "properties": {
                           "key": {
@@ -91,6 +123,18 @@
                       },
                       "namespace": {
                         "type": "string"
+                      },
+                      "namespaceLabel": {
+                        "properties": {
+                          "key": {
+                            "type": "string"
+                          },
+                          "value": {
+                            "type": "string"
+                          }
+                        },
+                        "type": "object",
+                        "additionalProperties": false
                       }
                     },
                     "type": "object",
@@ -249,6 +293,18 @@
                 "description": "Cluster is either the name or the ID of the cluster that this scope applies to",
                 "type": "string"
               },
+              "clusterLabel": {
+                "properties": {
+                  "key": {
+                    "type": "string"
+                  },
+                  "value": {
+                    "type": "string"
+                  }
+                },
+                "type": "object",
+                "additionalProperties": false
+              },
               "label": {
                 "properties": {
                   "key": {
@@ -263,6 +319,18 @@
               },
               "namespace": {
                 "type": "string"
+              },
+              "namespaceLabel": {
+                "properties": {
+                  "key": {
+                    "type": "string"
+                  },
+                  "value": {
+                    "type": "string"
+                  }
+                },
+                "type": "object",
+                "additionalProperties": false
               }
             },
             "type": "object",

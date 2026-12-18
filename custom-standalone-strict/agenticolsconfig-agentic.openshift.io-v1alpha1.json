@@ -1,5 +1,5 @@
 {
-  "description": "AgenticOLSConfig is a cluster-scoped singleton that controls system-wide\nagentic behavior. The cluster admin creates a single AgenticOLSConfig\nnamed \"cluster\". When spec.suspended is true, all non-terminal agentic runs\nare terminated and no new workflow steps are started.\n\nWhen no AgenticOLSConfig CR exists, the system behaves as if\nsuspended is false \u2014 the CR is not required for normal operation.\n\nExample:\n\n\tapiVersion: agentic.openshift.io/v1alpha1\n\tkind: AgenticOLSConfig\n\tmetadata:\n\t  name: cluster\n\tspec:\n\t  suspended: false",
+  "description": "AgenticOLSConfig is a cluster-scoped singleton that controls system-wide\nagentic behavior. The cluster admin creates a single AgenticOLSConfig\nnamed \"cluster\". When spec.suspended is true, new work is blocked and\nin-flight runs are stopped. Resumption requires SafeToResume=True for the\ncurrent suspended generation.\n\nWhen no AgenticOLSConfig CR exists, the system behaves as if\nsuspended is false \u2014 the CR is not required for normal operation.\n\nExample:\n\n\tapiVersion: agentic.openshift.io/v1alpha1\n\tkind: AgenticOLSConfig\n\tmetadata:\n\t  name: cluster\n\tspec:\n\t  suspended: false",
   "properties": {
     "apiVersion": {
       "description": "APIVersion defines the versioned schema of this representation of an object.\nServers should convert recognized schemas to the latest internal value, and\nmay reject unrecognized values.\nMore info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#resources",
@@ -18,7 +18,7 @@
       "properties": {
         "suspended": {
           "default": false,
-          "description": "suspended halts all agentic operations cluster-wide when set to true.\nAll non-terminal agentic runs are immediately terminated with an\nEmergencyStopped condition. Setting back to false re-enables the\nsystem for new agentic runs only \u2014 EmergencyStopped runs remain\nterminal and must be recreated explicitly.",
+          "description": "suspended halts new agentic operations cluster-wide and requests a stop\nfor in-flight runs. A terminal run outcome does not by itself authorize\nresumption; the current generation must be confirmed by SafeToResume=True.",
           "type": "boolean"
         }
       },
@@ -30,7 +30,7 @@
       "minProperties": 1,
       "properties": {
         "conditions": {
-          "description": "conditions represent the latest available observations of the\nconfig's state. The \"Suspended\" condition tracks whether the\nkill switch is active and all agentic runs have been terminated.",
+          "description": "conditions represent the latest available observations of config state.\n\"Suspended\" reports activation progress and outcome; \"SafeToResume\"\nseparately reports stop safety for the current suspended generation.",
           "items": {
             "description": "Condition contains details for one aspect of the current state of this API Resource.",
             "properties": {

@@ -30,7 +30,7 @@
                 },
                 "replicas": {
                   "default": 1,
-                  "description": "Defines the number of desired pods. Default: \"1\"\nNote: Replicas are configurable for APIContainer and MCP server (mcpServer).\nFor PostgreSQL, Console, Agentic Console, Alerts Adapter, OTEL Collector, and\nAgentic Sandbox (spec.agenticOLS.agenticSandboxConfig), the number of replicas is always set to 1.",
+                  "description": "Defines the number of desired pods. Default: \"1\"\nReplicas are configurable only for APIContainer. For the MCP server, PostgreSQL,\nConsole, Agentic Console, Alerts Adapter, OTEL Collector, RHOKP, and Agentic Sandbox\n(spec.agenticOLS.agenticSandboxConfig), the number of replicas is always set to 1.",
                   "format": "int32",
                   "minimum": 0,
                   "type": "integer"
@@ -576,7 +576,7 @@
           "type": "array"
         },
         "ols": {
-          "description": "OLSSpec defines the desired state of OLS deployment.\n\nOKP (Offline Knowledge Portal) / Solr hybrid RAG is operator-managed, not configured on this CR:\n  - Enabled by default. The operator deploys the RHOKP sidecar and writes ols_config.solr_hybrid\n    into olsconfig.yaml (Solr URL, hybrid tuning, and related keys use operator defaults).\n  - The app-server pod receives OCP_CLUSTER_VERSION for Solr chunk_filter_query resolution.\n  - OCP documentation is retrieved via the search_openshift_documentation tool (Solr hybrid), not\n    direct prompt RAG. BYOK content remains on spec.rag (FAISS indexes).\n  - Set byokRAGOnly to disable OKP: no RHOKP sidecar, no solr_hybrid section, and no built-in\n    OCP documentation retrieval\u2014only BYOK FAISS indexes from spec.rag are used.",
+          "description": "OLSSpec defines the desired state of OLS deployment.\n\nOKP (Offline Knowledge Portal) is operator-managed, not configured on this CR:\n  - Enabled by default. The operator deploys standalone RHOKP and writes\n    ols_config.openshift_docs_mcp into olsconfig.yaml with the RHOKP MCP endpoint.\n  - The app-server pod receives cluster-version and ROSA product environment variables for\n    service-side documentation search filtering; ROSA product is detected from cluster APIs.\n  - OCP documentation is retrieved via the built-in documentation tool backed by RHOKP MCP.\n    BYOK content remains on spec.rag (FAISS indexes).\n  - Set byokRAGOnly to disable OKP: no RHOKP operand, no docs-MCP config, and no built-in OCP\n    documentation retrieval\u2014only BYOK FAISS indexes from spec.rag are used.",
           "properties": {
             "additionalCAConfigMapRef": {
               "description": "Additional CA certificates for TLS communication between OLS service and LLM Provider",
@@ -596,7 +596,7 @@
               "type": "boolean"
             },
             "byokRAGOnly": {
-              "description": "Only use BYOK RAG sources. Disables OKP (RHOKP sidecar, solr_hybrid config, and built-in OCP documentation retrieval).",
+              "description": "Only use BYOK RAG sources. Disables OKP (RHOKP operand, docs MCP config, and built-in OCP documentation retrieval).",
               "type": "boolean"
             },
             "conversationCache": {
@@ -664,7 +664,7 @@
                     },
                     "replicas": {
                       "default": 1,
-                      "description": "Defines the number of desired pods. Default: \"1\"\nNote: Replicas are configurable for APIContainer and MCP server (mcpServer).\nFor PostgreSQL, Console, Agentic Console, Alerts Adapter, OTEL Collector, and\nAgentic Sandbox (spec.agenticOLS.agenticSandboxConfig), the number of replicas is always set to 1.",
+                      "description": "Defines the number of desired pods. Default: \"1\"\nReplicas are configurable only for APIContainer. For the MCP server, PostgreSQL,\nConsole, Agentic Console, Alerts Adapter, OTEL Collector, RHOKP, and Agentic Sandbox\n(spec.agenticOLS.agenticSandboxConfig), the number of replicas is always set to 1.",
                       "format": "int32",
                       "minimum": 0,
                       "type": "integer"
@@ -795,7 +795,7 @@
                     },
                     "replicas": {
                       "default": 1,
-                      "description": "Defines the number of desired pods. Default: \"1\"\nNote: Replicas are configurable for APIContainer and MCP server (mcpServer).\nFor PostgreSQL, Console, Agentic Console, Alerts Adapter, OTEL Collector, and\nAgentic Sandbox (spec.agenticOLS.agenticSandboxConfig), the number of replicas is always set to 1.",
+                      "description": "Defines the number of desired pods. Default: \"1\"\nReplicas are configurable only for APIContainer. For the MCP server, PostgreSQL,\nConsole, Agentic Console, Alerts Adapter, OTEL Collector, RHOKP, and Agentic Sandbox\n(spec.agenticOLS.agenticSandboxConfig), the number of replicas is always set to 1.",
                       "format": "int32",
                       "minimum": 0,
                       "type": "integer"
@@ -913,7 +913,7 @@
                     },
                     "replicas": {
                       "default": 1,
-                      "description": "Defines the number of desired pods. Default: \"1\"\nNote: Replicas are configurable for APIContainer and MCP server (mcpServer).\nFor PostgreSQL, Console, Agentic Console, Alerts Adapter, OTEL Collector, and\nAgentic Sandbox (spec.agenticOLS.agenticSandboxConfig), the number of replicas is always set to 1.",
+                      "description": "Defines the number of desired pods. Default: \"1\"\nReplicas are configurable only for APIContainer. For the MCP server, PostgreSQL,\nConsole, Agentic Console, Alerts Adapter, OTEL Collector, RHOKP, and Agentic Sandbox\n(spec.agenticOLS.agenticSandboxConfig), the number of replicas is always set to 1.",
                       "format": "int32",
                       "minimum": 0,
                       "type": "integer"
@@ -1031,7 +1031,7 @@
                     },
                     "replicas": {
                       "default": 1,
-                      "description": "Defines the number of desired pods. Default: \"1\"\nNote: Replicas are configurable for APIContainer and MCP server (mcpServer).\nFor PostgreSQL, Console, Agentic Console, Alerts Adapter, OTEL Collector, and\nAgentic Sandbox (spec.agenticOLS.agenticSandboxConfig), the number of replicas is always set to 1.",
+                      "description": "Defines the number of desired pods. Default: \"1\"\nReplicas are configurable only for APIContainer. For the MCP server, PostgreSQL,\nConsole, Agentic Console, Alerts Adapter, OTEL Collector, RHOKP, and Agentic Sandbox\n(spec.agenticOLS.agenticSandboxConfig), the number of replicas is always set to 1.",
                       "format": "int32",
                       "minimum": 0,
                       "type": "integer"
@@ -1221,7 +1221,7 @@
                     },
                     "replicas": {
                       "default": 1,
-                      "description": "Defines the number of desired pods. Default: \"1\"\nNote: Replicas are configurable for APIContainer and MCP server (mcpServer).\nFor PostgreSQL, Console, Agentic Console, Alerts Adapter, OTEL Collector, and\nAgentic Sandbox (spec.agenticOLS.agenticSandboxConfig), the number of replicas is always set to 1.",
+                      "description": "Defines the number of desired pods. Default: \"1\"\nReplicas are configurable only for APIContainer. For the MCP server, PostgreSQL,\nConsole, Agentic Console, Alerts Adapter, OTEL Collector, RHOKP, and Agentic Sandbox\n(spec.agenticOLS.agenticSandboxConfig), the number of replicas is always set to 1.",
                       "format": "int32",
                       "minimum": 0,
                       "type": "integer"
@@ -1339,7 +1339,7 @@
                     },
                     "replicas": {
                       "default": 1,
-                      "description": "Defines the number of desired pods. Default: \"1\"\nNote: Replicas are configurable for APIContainer and MCP server (mcpServer).\nFor PostgreSQL, Console, Agentic Console, Alerts Adapter, OTEL Collector, and\nAgentic Sandbox (spec.agenticOLS.agenticSandboxConfig), the number of replicas is always set to 1.",
+                      "description": "Defines the number of desired pods. Default: \"1\"\nReplicas are configurable only for APIContainer. For the MCP server, PostgreSQL,\nConsole, Agentic Console, Alerts Adapter, OTEL Collector, RHOKP, and Agentic Sandbox\n(spec.agenticOLS.agenticSandboxConfig), the number of replicas is always set to 1.",
                       "format": "int32",
                       "minimum": 0,
                       "type": "integer"
@@ -1457,7 +1457,7 @@
                     },
                     "replicas": {
                       "default": 1,
-                      "description": "Defines the number of desired pods. Default: \"1\"\nNote: Replicas are configurable for APIContainer and MCP server (mcpServer).\nFor PostgreSQL, Console, Agentic Console, Alerts Adapter, OTEL Collector, and\nAgentic Sandbox (spec.agenticOLS.agenticSandboxConfig), the number of replicas is always set to 1.",
+                      "description": "Defines the number of desired pods. Default: \"1\"\nReplicas are configurable only for APIContainer. For the MCP server, PostgreSQL,\nConsole, Agentic Console, Alerts Adapter, OTEL Collector, RHOKP, and Agentic Sandbox\n(spec.agenticOLS.agenticSandboxConfig), the number of replicas is always set to 1.",
                       "format": "int32",
                       "minimum": 0,
                       "type": "integer"
@@ -1575,7 +1575,7 @@
                     },
                     "replicas": {
                       "default": 1,
-                      "description": "Defines the number of desired pods. Default: \"1\"\nNote: Replicas are configurable for APIContainer and MCP server (mcpServer).\nFor PostgreSQL, Console, Agentic Console, Alerts Adapter, OTEL Collector, and\nAgentic Sandbox (spec.agenticOLS.agenticSandboxConfig), the number of replicas is always set to 1.",
+                      "description": "Defines the number of desired pods. Default: \"1\"\nReplicas are configurable only for APIContainer. For the MCP server, PostgreSQL,\nConsole, Agentic Console, Alerts Adapter, OTEL Collector, RHOKP, and Agentic Sandbox\n(spec.agenticOLS.agenticSandboxConfig), the number of replicas is always set to 1.",
                       "format": "int32",
                       "minimum": 0,
                       "type": "integer"
@@ -1745,6 +1745,26 @@
             "mcpKubeServerConfig": {
               "description": "MCP Kubernetes server configuration",
               "properties": {
+                "alertmanagerURL": {
+                  "description": "HTTPS URL used by the OpenShift MCP server for Alertmanager requests.\nWhen omitted, the in-cluster Alertmanager is used.",
+                  "type": "string",
+                  "x-kubernetes-validations": [
+                    {
+                      "message": "must be an absolute HTTPS URL with a hostname and without spaces, quotes or backslashes",
+                      "rule": "isURL(self) && self.startsWith('https://') && url(self).getHostname() != '' && !self.contains(' ') && !self.contains('\"') && !self.contains('\\\\')"
+                    }
+                  ]
+                },
+                "prometheusURL": {
+                  "description": "HTTPS URL used by the OpenShift MCP server for Prometheus queries.\nWhen omitted, the in-cluster Thanos Querier is used.",
+                  "type": "string",
+                  "x-kubernetes-validations": [
+                    {
+                      "message": "must be an absolute HTTPS URL with a hostname and without spaces, quotes or backslashes",
+                      "rule": "isURL(self) && self.startsWith('https://') && url(self).getHostname() != '' && !self.contains(' ') && !self.contains('\"') && !self.contains('\\\\')"
+                    }
+                  ]
+                },
                 "timeout": {
                   "default": 60,
                   "description": "Timeout for the MCP Kube server in seconds, default is 60",
@@ -2051,6 +2071,11 @@
                 }
               ],
               "additionalProperties": false
+            },
+            "toolOutputRedaction": {
+              "default": true,
+              "description": "ToolOutputRedaction controls whether sensitive values in tool output are redacted.\nDefaults to true when omitted. This setting is independent of guardrail inspection.",
+              "type": "boolean"
             },
             "toolsApprovalConfig": {
               "description": "Tool execution approval configuration. Controls whether tool calls require user approval before execution.",

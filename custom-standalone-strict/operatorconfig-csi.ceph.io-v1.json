@@ -1338,6 +1338,13 @@
                     "properties": {
                       "mount": {
                         "properties": {
+                          "bindMountOptions": {
+                            "items": {
+                              "type": "string"
+                            },
+                            "type": "array",
+                            "x-kubernetes-list-type": "set"
+                          },
                           "mountPath": {
                             "type": "string"
                           },
@@ -1514,6 +1521,10 @@
                                 "format": "int32",
                                 "type": "integer"
                               },
+                              "defaultUser": {
+                                "format": "int64",
+                                "type": "integer"
+                              },
                               "items": {
                                 "items": {
                                   "properties": {
@@ -1526,6 +1537,10 @@
                                     },
                                     "path": {
                                       "type": "string"
+                                    },
+                                    "user": {
+                                      "format": "int64",
+                                      "type": "integer"
                                     }
                                   },
                                   "required": [
@@ -1591,6 +1606,10 @@
                                 "format": "int32",
                                 "type": "integer"
                               },
+                              "defaultUser": {
+                                "format": "int64",
+                                "type": "integer"
+                              },
                               "items": {
                                 "items": {
                                   "properties": {
@@ -1644,6 +1663,10 @@
                                       "type": "object",
                                       "x-kubernetes-map-type": "atomic",
                                       "additionalProperties": false
+                                    },
+                                    "user": {
+                                      "format": "int64",
+                                      "type": "integer"
                                     }
                                   },
                                   "required": [
@@ -1663,6 +1686,10 @@
                             "properties": {
                               "medium": {
                                 "type": "string"
+                              },
+                              "mode": {
+                                "format": "int32",
+                                "type": "integer"
                               },
                               "sizeLimit": {
                                 "anyOf": [
@@ -2138,6 +2165,10 @@
                                 "format": "int32",
                                 "type": "integer"
                               },
+                              "defaultUser": {
+                                "format": "int64",
+                                "type": "integer"
+                              },
                               "sources": {
                                 "items": {
                                   "properties": {
@@ -2194,6 +2225,10 @@
                                         },
                                         "signerName": {
                                           "type": "string"
+                                        },
+                                        "user": {
+                                          "format": "int64",
+                                          "type": "integer"
                                         }
                                       },
                                       "required": [
@@ -2216,6 +2251,10 @@
                                               },
                                               "path": {
                                                 "type": "string"
+                                              },
+                                              "user": {
+                                                "format": "int64",
+                                                "type": "integer"
                                               }
                                             },
                                             "required": [
@@ -2295,6 +2334,10 @@
                                                 "type": "object",
                                                 "x-kubernetes-map-type": "atomic",
                                                 "additionalProperties": false
+                                              },
+                                              "user": {
+                                                "format": "int64",
+                                                "type": "integer"
                                               }
                                             },
                                             "required": [
@@ -2331,6 +2374,10 @@
                                         "signerName": {
                                           "type": "string"
                                         },
+                                        "user": {
+                                          "format": "int64",
+                                          "type": "integer"
+                                        },
                                         "userAnnotations": {
                                           "additionalProperties": {
                                             "type": "string"
@@ -2359,6 +2406,10 @@
                                               },
                                               "path": {
                                                 "type": "string"
+                                              },
+                                              "user": {
+                                                "format": "int64",
+                                                "type": "integer"
                                               }
                                             },
                                             "required": [
@@ -2394,6 +2445,10 @@
                                         },
                                         "path": {
                                           "type": "string"
+                                        },
+                                        "user": {
+                                          "format": "int64",
+                                          "type": "integer"
                                         }
                                       },
                                       "required": [
@@ -2547,6 +2602,10 @@
                                 "format": "int32",
                                 "type": "integer"
                               },
+                              "defaultUser": {
+                                "format": "int64",
+                                "type": "integer"
+                              },
                               "items": {
                                 "items": {
                                   "properties": {
@@ -2559,6 +2618,10 @@
                                     },
                                     "path": {
                                       "type": "string"
+                                    },
+                                    "user": {
+                                      "format": "int64",
+                                      "type": "integer"
                                     }
                                   },
                                   "required": [
@@ -3894,6 +3957,13 @@
                     "properties": {
                       "mount": {
                         "properties": {
+                          "bindMountOptions": {
+                            "items": {
+                              "type": "string"
+                            },
+                            "type": "array",
+                            "x-kubernetes-list-type": "set"
+                          },
                           "mountPath": {
                             "type": "string"
                           },
@@ -4070,6 +4140,10 @@
                                 "format": "int32",
                                 "type": "integer"
                               },
+                              "defaultUser": {
+                                "format": "int64",
+                                "type": "integer"
+                              },
                               "items": {
                                 "items": {
                                   "properties": {
@@ -4082,6 +4156,10 @@
                                     },
                                     "path": {
                                       "type": "string"
+                                    },
+                                    "user": {
+                                      "format": "int64",
+                                      "type": "integer"
                                     }
                                   },
                                   "required": [
@@ -4147,6 +4225,10 @@
                                 "format": "int32",
                                 "type": "integer"
                               },
+                              "defaultUser": {
+                                "format": "int64",
+                                "type": "integer"
+                              },
                               "items": {
                                 "items": {
                                   "properties": {
@@ -4200,6 +4282,10 @@
                                       "type": "object",
                                       "x-kubernetes-map-type": "atomic",
                                       "additionalProperties": false
+                                    },
+                                    "user": {
+                                      "format": "int64",
+                                      "type": "integer"
                                     }
                                   },
                                   "required": [
@@ -4219,6 +4305,10 @@
                             "properties": {
                               "medium": {
                                 "type": "string"
+                              },
+                              "mode": {
+                                "format": "int32",
+                                "type": "integer"
                               },
                               "sizeLimit": {
                                 "anyOf": [
@@ -4694,6 +4784,10 @@
                                 "format": "int32",
                                 "type": "integer"
                               },
+                              "defaultUser": {
+                                "format": "int64",
+                                "type": "integer"
+                              },
                               "sources": {
                                 "items": {
                                   "properties": {
@@ -4750,6 +4844,10 @@
                                         },
                                         "signerName": {
                                           "type": "string"
+                                        },
+                                        "user": {
+                                          "format": "int64",
+                                          "type": "integer"
                                         }
                                       },
                                       "required": [
@@ -4772,6 +4870,10 @@
                                               },
                                               "path": {
                                                 "type": "string"
+                                              },
+                                              "user": {
+                                                "format": "int64",
+                                                "type": "integer"
                                               }
                                             },
                                             "required": [
@@ -4851,6 +4953,10 @@
                                                 "type": "object",
                                                 "x-kubernetes-map-type": "atomic",
                                                 "additionalProperties": false
+                                              },
+                                              "user": {
+                                                "format": "int64",
+                                                "type": "integer"
                                               }
                                             },
                                             "required": [
@@ -4887,6 +4993,10 @@
                                         "signerName": {
                                           "type": "string"
                                         },
+                                        "user": {
+                                          "format": "int64",
+                                          "type": "integer"
+                                        },
                                         "userAnnotations": {
                                           "additionalProperties": {
                                             "type": "string"
@@ -4915,6 +5025,10 @@
                                               },
                                               "path": {
                                                 "type": "string"
+                                              },
+                                              "user": {
+                                                "format": "int64",
+                                                "type": "integer"
                                               }
                                             },
                                             "required": [
@@ -4950,6 +5064,10 @@
                                         },
                                         "path": {
                                           "type": "string"
+                                        },
+                                        "user": {
+                                          "format": "int64",
+                                          "type": "integer"
                                         }
                                       },
                                       "required": [
@@ -5103,6 +5221,10 @@
                                 "format": "int32",
                                 "type": "integer"
                               },
+                              "defaultUser": {
+                                "format": "int64",
+                                "type": "integer"
+                              },
                               "items": {
                                 "items": {
                                   "properties": {
@@ -5115,6 +5237,10 @@
                                     },
                                     "path": {
                                       "type": "string"
+                                    },
+                                    "user": {
+                                      "format": "int64",
+                                      "type": "integer"
                                     }
                                   },
                                   "required": [

@@ -804,6 +804,9 @@
         },
         "license": {
           "properties": {
+            "acceptEULA": {
+              "type": "boolean"
+            },
             "forceOffline": {
               "type": "boolean"
             },
@@ -3191,9 +3194,6 @@
         },
         "vmBackup": {
           "properties": {
-            "acceptEULA": {
-              "type": "boolean"
-            },
             "concurrency": {
               "format": "int32",
               "type": "integer"

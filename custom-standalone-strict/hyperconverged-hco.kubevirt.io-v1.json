@@ -25,6 +25,7 @@
           "applicationAwareConfig": {
             "enable": false
           },
+          "deployNetworkResourcesInjector": true,
           "deployVmConsoleProxy": false,
           "uninstallStrategy": "BlockUninstallIfWorkloadsExist"
         },
@@ -44,9 +45,9 @@
           "liveMigrationConfig": {
             "allowAutoConverge": false,
             "allowPostCopy": false,
-            "completionTimeoutPerGiB": 150,
+            "completionTimeoutPerGiB": 20,
             "parallelMigrationsPerCluster": 5,
-            "parallelOutboundMigrationsPerNode": 2,
+            "parallelOutboundMigrationsPerNode": 1,
             "progressTimeout": 150
           },
           "virtualMachineOptions": {
@@ -66,6 +67,7 @@
             "applicationAwareConfig": {
               "enable": false
             },
+            "deployNetworkResourcesInjector": true,
             "deployVmConsoleProxy": false,
             "uninstallStrategy": "BlockUninstallIfWorkloadsExist"
           },
@@ -146,6 +148,11 @@
               },
               "type": "object",
               "additionalProperties": false
+            },
+            "deployNetworkResourcesInjector": {
+              "default": true,
+              "description": "DeployNetworkResourcesInjector enables deployment of the network-resources-injector component.\nWhen enabled, the network-resources-injector mutating webhook will be deployed to automatically\ninject resource requests for custom resources annotated in NetworkAttachmentDefinition.",
+              "type": "boolean"
             },
             "deployVmConsoleProxy": {
               "default": false,
@@ -1887,12 +1894,13 @@
           "additionalProperties": false
         },
         "featureGates": {
-          "description": "FeatureGates is a set of optional feature gates to enable or disable new\nfeatures that are not generally available yet.\nAdd a new FeatureGate Object to this set, to enable a feature that is\ndisabled by default, or to disable a feature that is enabled by default.\n\nA feature gate may be in the following phases:\n* alpha: the feature is in dev-preview. It is disabled by default, but can\n  be enabled.\n* beta: the feature gate is in tech-preview. It is enabled by default, but\n  can be disabled.\n* GA: the feature is graduated and is always enabled. There is no way to\n  disable it.\n* deprecated: the feature is no longer supported. There is no way to enable\n  it\n\nFeature-Gate list:\n* decentralizedLiveMigration:\n  DecentralizedLiveMigration enables the decentralized live migration\n  (cross-cluster migration) feature. This feature allows live migration of\n  VirtualMachineInstances between different clusters. This feature is in\n  Developer Preview.\n  Phase: beta\n\n* videoConfig:\n  VideoConfig allows users to configure video device types for their virtual\n  machines. This can be useful for workloads that require specific video\n  capabilities or architectures. Note: This feature is in Tech Preview.\n  Phase: beta\n\n* alignCPUs:\n  Enable KubeVirt to request up to two additional dedicated CPUs in order to\n  complete the total CPU count to an even parity when using emulator thread\n  isolation. Note: this feature is in Developer Preview.\n  Phase: alpha\n\n* containerPathVolumes:\n  ContainerPathVolumes enables the use of container paths as volumes in\n  KubeVirt. This allows VMs to access files and directories from the\n  virt-launcher pod's filesystem via virtiofs.\n  Phase: alpha\n\n* declarativeHotplugVolumes:\n  DeclarativeHotplugVolumes enables the use of the declarative volume\n  hotplug feature in KubeVirt. When set to true, the\n  \"DeclarativeHotplugVolumes\" feature gate is enabled instead of\n  \"HotplugVolumes\". When set to false or nil, the \"HotplugVolumes\" feature\n  gate is enabled (default behavior). This feature is in Developer Preview.\n  Phase: alpha\n\n* deployKubeSecondaryDNS:\n  Deploy KubeSecondaryDNS by CNAO\n  Phase: alpha\n\n* disableMDevConfiguration:\n  Disable mediated devices handling on KubeVirt\n  Phase: alpha\n\n* downwardMetrics:\n  Allow to expose a limited set of host metrics to guests.\n  Phase: alpha\n\n* enableMultiArchBootImageImport:\n  EnableMultiArchBootImageImport allows the HCO to run on heterogeneous\n  clusters with different CPU architectures. Setting this field to true will\n  allow the HCO to create Golden Images for different CPU architectures.\n  This feature is in Developer Preview.\n  Phase: alpha\n\n* incrementalBackup:\n  IncrementalBackup enables changed block tracking backups and incremental\n  backups using QEMU capabilities in KubeVirt. When enabled, this also\n  enables the UtilityVolumes feature gate in the KubeVirt CR. Note: This\n  feature is in Tech Preview.\n  Phase: alpha\n\n* objectGraph:\n  ObjectGraph enables the ObjectGraph VM and VMI subresource in KubeVirt.\n  This subresource returns a structured list of k8s objects that are related\n  to the specified VM or VMI, enabling better dependency tracking. Note:\n  This feature is in Developer Preview.\n  Phase: alpha\n\n* persistentReservation:\n  Enable persistent reservation of a LUN through the SCSI Persistent Reserve\n  commands on Kubevirt. In order to issue privileged SCSI ioctls, the VM\n  requires activation of the persistent reservation flag. Once this feature\n  gate is enabled, then the additional container with the qemu-pr-helper is\n  deployed inside the virt-handler pod. Enabling (or removing) the feature\n  gate causes the redeployment of the virt-handler pod.\n  Phase: alpha\n\n* autoResourceLimits:\n  Deprecated: this feature gate is ignored.\n  Phase: deprecated\n\n* deployKubevirtIpamController:\n  Deprecated: this feature gate is ignored.\n  Phase: deprecated\n\n* deployTektonTaskResources:\n  Deprecated: This feature gate is ignored.\n  Phase: deprecated\n\n* deployVmConsoleProxy:\n  Deprecated: This feature gate is ignored. Use spec.deployVmConsoleProxy\n  instead\n  Phase: deprecated\n\n* enableApplicationAwareQuota:\n  Deprecated: This field is ignored and will be removed on the next version\n  of the API. Use spec.enableApplicationAwareQuota instead\n  Phase: deprecated\n\n* enableCommonBootImageImport:\n  Deprecated: This feature gate is ignored. Use\n  spec.enableCommonBootImageImport instead\n  Phase: deprecated\n\n* enableManagedTenantQuota:\n  Deprecated: This feature gate is ignored.\n  Phase: deprecated\n\n* nonRoot:\n  Deprecated: This feature gate is ignored.\n  Phase: deprecated\n\n* primaryUserDefinedNetworkBinding:\n  Deprecated: this feature gate is ignored.\n  Phase: deprecated\n\n* withHostPassthroughCPU:\n  Deprecated: This feature gate is ignored\n  Phase: deprecated",
+          "description": "FeatureGates is a set of optional feature gates to enable or disable new\nfeatures that are not generally available yet.\nAdd a new FeatureGate Object to this set, to enable a feature that is\ndisabled by default, or to disable a feature that is enabled by default.\n\nA feature gate may be in the following phases:\n* alpha: the feature is in dev-preview. It is disabled by default, but can\n  be enabled.\n* beta: the feature gate is in tech-preview. It is enabled by default, but\n  can be disabled.\n* GA: the feature is graduated and is always enabled. There is no way to\n  disable it.\n* deprecated: the feature is deprecated. The feature gate will be removed in a future release.\n\nFeature-Gate list:\n* containerPathVolumes:\n  ContainerPathVolumes enables the use of container paths as volumes in\n  KubeVirt. This allows VMs to access files and directories from the\n  virt-launcher pod's filesystem via virtiofs.\n  Phase: beta\n\n* decentralizedLiveMigration:\n  DecentralizedLiveMigration enables the decentralized live migration\n  (cross-cluster migration) feature. This feature allows live migration of\n  VirtualMachineInstances between different clusters. This feature is in\n  Tech Preview.\n  Phase: beta\n\n* declarativeHotplugVolumes:\n  DeclarativeHotplugVolumes enables the use of the declarative volume\n  hotplug feature in KubeVirt. When set to true or nil, the\n  \"DeclarativeHotplugVolumes\" feature gate is enabled and the\n  \"HotplugVolumes\" feature gate is not (default behavior). When set to\n  false, the \"HotplugVolumes\" featuregate is enabled in KubeVirt. This\n  feature is in Technical Preview.\n  Phase: beta\n\n* rebootPolicy:\n  RebootPolicy enables virtual machines to be recreated when they reboot\n  from within the guest operating system. This feature is in Tech Preview.\n  Phase: beta\n\n* template:\n  VirtualMachine Templates provide a native, in-cluster VM templating for\n  KubeVirt. They allow you to define reusable VM blueprints with\n  parameterized values that can be processed to create virtual machine. the\n  \"template\" feature gate enables this feature. Note: this feature is in\n  Tech Preview.\n  Phase: beta\n\n* alignCPUs:\n  Enable KubeVirt to request up to two additional dedicated CPUs in order to\n  complete the total CPU count to an even parity when using emulator thread\n  isolation. Note: this feature is in Developer Preview.\n  Phase: alpha\n\n* deployKubeSecondaryDNS:\n  Deploy KubeSecondaryDNS by CNAO\n  Phase: alpha\n\n* deployObservabilityController:\n  Deploy the virt-observability-controller component. When enabled, the\n  controller exposes KubeVirt metrics and manages PrometheusRule resources\n  independently from the KubeVirt control plane.\n  Phase: alpha\n\n* downwardMetrics:\n  Allow to expose a limited set of host metrics to guests.\n  Phase: alpha\n\n* incrementalBackup:\n  IncrementalBackup enables changed block tracking backups and incremental\n  backups using QEMU capabilities in KubeVirt. When enabled, this also\n  enables the UtilityVolumes feature gate in the KubeVirt CR. Note: This\n  feature is in Developer Preview.\n  Phase: alpha\n\n* objectGraph:\n  ObjectGraph enables the ObjectGraph VM and VMI subresource in KubeVirt.\n  This subresource returns a structured list of k8s objects that are related\n  to the specified VM or VMI, enabling better dependency tracking. Note:\n  This feature is in Developer Preview.\n  Phase: alpha\n\n* disableMDevConfiguration:\n  Deprecated: This feature gate has graduated to a dedicated configuration\n  field; use spec.virtualization.mediatedDevicesConfiguration.enabled\n  instead. This feature gate is deprecated and will be removed in a future\n  release.\n  Phase: deprecated\n\n* enableMultiArchBootImageImport:\n  Deprecated: This feature gate has graduated to a dedicated configuration\n  field; use spec.workloadSources.enableMultiArchBootImageImport instead.\n  This feature gate is deprecated and will be removed in a future release.\n  Phase: deprecated\n\n* persistentReservation:\n  This feature gate has graduated to a dedicated configuration field. Use\n  spec.storage.persistentReservationConfiguration.enabled instead. This\n  feature gate is deprecated and will be removed in a future release.\n  Phase: deprecated",
           "items": {
             "description": "FeatureGate is an optional feature gate to enable or disable a new feature that is not generally available yet.",
             "properties": {
               "name": {
                 "description": "Name is the feature gate name",
+                "maxLength": 256,
                 "type": "string"
               },
               "state": {
@@ -1910,7 +1918,14 @@
             "type": "object",
             "additionalProperties": false
           },
-          "type": "array"
+          "maxItems": 64,
+          "type": "array",
+          "x-kubernetes-validations": [
+            {
+              "message": "feature gate names must be unique (case-insensitive)",
+              "rule": "self.all(x, self.exists_one(y, x.name.lowerAscii() == y.name.lowerAscii()))"
+            }
+          ]
         },
         "networking": {
           "description": "Networking contains all the configurations for networking",
@@ -2017,6 +2032,62 @@
               },
               "description": "NetworkBinding defines the network binding plugins.\nThose bindings can be used when defining virtual machine interfaces.",
               "type": "object"
+            }
+          },
+          "type": "object",
+          "additionalProperties": false
+        },
+        "observability": {
+          "description": "Observability contains configurations for the observability controller",
+          "properties": {
+            "allowedAlerts": {
+              "description": "AllowedAlerts defines the list of alert rule names to include.\nWhen set, only alerts matching this list will be created.",
+              "items": {
+                "type": "string"
+              },
+              "type": "array",
+              "x-kubernetes-list-type": "atomic",
+              "x-kubernetes-validations": [
+                {
+                  "message": "'none' cannot be combined with other values",
+                  "rule": "(self.size() <= 1) || !self.exists(r, (r == 'none'))"
+                }
+              ]
+            },
+            "allowedRecordingRules": {
+              "description": "AllowedRecordingRules defines the list of recording rule names to include.\nWhen set, only recording rules matching this list will be created.",
+              "items": {
+                "type": "string"
+              },
+              "type": "array",
+              "x-kubernetes-list-type": "atomic",
+              "x-kubernetes-validations": [
+                {
+                  "message": "'none' cannot be combined with other values",
+                  "rule": "(self.size() <= 1) || !self.exists(r, (r == 'none'))"
+                }
+              ]
+            },
+            "workloads": {
+              "description": "Workloads defines filtering configuration for workload-related metrics",
+              "properties": {
+                "allowedMetrics": {
+                  "description": "AllowedMetrics defines the list of metric names to expose.\nWhen set, only metrics matching this list will be collected.",
+                  "items": {
+                    "type": "string"
+                  },
+                  "type": "array",
+                  "x-kubernetes-list-type": "atomic",
+                  "x-kubernetes-validations": [
+                    {
+                      "message": "'none' cannot be combined with other values",
+                      "rule": "(self.size() <= 1) || !self.exists(r, (r == 'none'))"
+                    }
+                  ]
+                }
+              },
+              "type": "object",
+              "additionalProperties": false
             }
           },
           "type": "object",
@@ -2182,6 +2253,17 @@
               "type": "object",
               "additionalProperties": false
             },
+            "persistentReservationConfiguration": {
+              "description": "PersistentReservationConfiguration controls the deployment of additional resources\nrequired for using SCSI persistent reservation in VMs",
+              "properties": {
+                "enabled": {
+                  "description": "Enabled controls the deployment of additional resources like the pr-helper container\nfor enabling the use of the SCSI persistent reservation in VMs, defaults to false.",
+                  "type": "boolean"
+                }
+              },
+              "type": "object",
+              "additionalProperties": false
+            },
             "scratchSpaceStorageClass": {
               "description": "Override the storage class used for scratch space during transfer operations. The scratch space storage class\nis determined in the following order:\nvalue of scratchSpaceStorageClass, if that doesn't exist, use the default storage class, if there is no default\nstorage class, use the storage class of the DataVolume, if no storage class specified, use no storage class for\nscratch space",
               "type": "string"
@@ -2279,9 +2361,10 @@
             "liveMigrationConfig": {
               "allowAutoConverge": false,
               "allowPostCopy": false,
-              "completionTimeoutPerGiB": 150,
+              "allowWorkloadDisruption": false,
+              "completionTimeoutPerGiB": 20,
               "parallelMigrationsPerCluster": 5,
-              "parallelOutboundMigrationsPerNode": 2,
+              "parallelOutboundMigrationsPerNode": 1,
               "progressTimeout": 150
             },
             "virtualMachineOptions": {
@@ -2545,9 +2628,10 @@
               "default": {
                 "allowAutoConverge": false,
                 "allowPostCopy": false,
-                "completionTimeoutPerGiB": 150,
+                "allowWorkloadDisruption": false,
+                "completionTimeoutPerGiB": 20,
                 "parallelMigrationsPerCluster": 5,
-                "parallelOutboundMigrationsPerNode": 2,
+                "parallelOutboundMigrationsPerNode": 1,
                 "progressTimeout": 150
               },
               "description": "Live migration limits and timeouts are applied so that migration processes do not\noverwhelm the cluster.",
@@ -2562,13 +2646,18 @@
                   "description": "When enabled, KubeVirt attempts to use post-copy live-migration in case it\nreaches its completion timeout while attempting pre-copy live-migration.\nPost-copy migrations allow even the busiest VMs to successfully live-migrate.\nHowever, events like a network failure or a failure in any of the source or\ndestination nodes can cause the migrated VM to crash or reach inconsistency.\nEnable this option when evicting nodes is more important than keeping VMs\nalive.\nDefaults to false.",
                   "type": "boolean"
                 },
+                "allowWorkloadDisruption": {
+                  "default": false,
+                  "description": "AllowWorkloadDisruption indicates that the migration shouldn't be\ncanceled after the acceptable completion time is exceeded. Instead, if\npermitted, migration will be switched to post-copy or the VMI will be\npaused to allow the migration to complete.\nDefaults to false.",
+                  "type": "boolean"
+                },
                 "bandwidthPerMigration": {
                   "description": "Bandwidth limit of each migration, the value is quantity of bytes per second (e.g. 2048Mi = 2048MiB/sec)",
                   "pattern": "^(\\+|-)?(([0-9]+(\\.[0-9]*)?)|(\\.[0-9]+))(([KMGTPE]i)|[numkMGTPE]|([eE](\\+|-)?(([0-9]+(\\.[0-9]*)?)|(\\.[0-9]+))))?$",
                   "type": "string"
                 },
                 "completionTimeoutPerGiB": {
-                  "default": 150,
+                  "default": 20,
                   "description": "If a migrating VM is big and busy, while the connection to the destination node\nis slow, migration may never converge. The completion timeout is calculated\nbased on completionTimeoutPerGiB times the size of the guest (both RAM and\nmigrated disks, if any). For example, with completionTimeoutPerGiB set to 800,\na virtual machine instance with 6GiB memory will timeout if it has not\ncompleted migration in 1h20m. Use a lower completionTimeoutPerGiB to induce\nquicker failure, so that another destination or post-copy is attempted. Use a\nhigher completionTimeoutPerGiB to let workload with spikes in its memory dirty\nrate to converge.\nThe format is a number.",
                   "format": "int64",
                   "type": "integer"
@@ -2584,8 +2673,8 @@
                   "type": "integer"
                 },
                 "parallelOutboundMigrationsPerNode": {
-                  "default": 2,
-                  "description": "Maximum number of outbound migrations per node.",
+                  "default": 1,
+                  "description": "The maximum number of outbound migrations allowed simultaneously per node.\nSetting this to 1 (default) ensures maximum available bandwidth per migration.\nHigher values accelerate node drains through parallel operations, but increase\nthe risk of busy VMs failing due to network congestion.",
                   "format": "int32",
                   "type": "integer"
                 },
@@ -2632,6 +2721,10 @@
             "mediatedDevicesConfiguration": {
               "description": "MediatedDevicesConfiguration holds information about MDEV types to be defined on nodes, if available",
               "properties": {
+                "enabled": {
+                  "description": "Enables the creation and removal of mediated devices by virt-handler",
+                  "type": "boolean"
+                },
                 "mediatedDeviceTypes": {
                   "items": {
                     "type": "string"
@@ -2978,7 +3071,7 @@
                         "type": "string"
                       },
                       "retentionPolicy": {
-                        "description": "RetentionPolicy specifies whether the created DataVolumes and DataSources are retained when their DataImportCron is deleted. Default is RatainAll.",
+                        "description": "RetentionPolicy specifies whether the created DataVolumes and DataSources are retained when their DataImportCron is deleted. Default is RetainAll.",
                         "type": "string"
                       },
                       "schedule": {
@@ -3292,6 +3385,10 @@
                                         },
                                         "type": "array"
                                       },
+                                      "insecureSkipVerify": {
+                                        "description": "InsecureSkipVerify is a flag to skip certificate verification for the HTTP endpoint",
+                                        "type": "boolean"
+                                      },
                                       "secretExtraHeaders": {
                                         "description": "SecretExtraHeaders is a list of Secret references, each containing an extra HTTP header that may include sensitive information",
                                         "items": {
@@ -3452,6 +3549,10 @@
                                     "properties": {
                                       "backingFile": {
                                         "description": "BackingFile is the path to the virtual hard disk to migrate from vCenter/ESXi",
+                                        "type": "string"
+                                      },
+                                      "certConfigMap": {
+                                        "description": "CertConfigMap provides a reference to a ConfigMap containing the certificate authority (CA) certificate for the vCenter or ESXi host",
                                         "type": "string"
                                       },
                                       "extraArgs": {
@@ -3763,6 +3864,10 @@
               "description": "Opt-in to automatic delivery/updates of the common data import cron templates.\nThere are two sources for the data import cron templates: hard coded list of common templates, and custom (user\ndefined) templates that can be added to the dataImportCronTemplates field. This field only controls the common\ntemplates. It is possible to use custom templates by adding them to the dataImportCronTemplates field.",
               "type": "boolean"
             },
+            "enableMultiArchBootImageImport": {
+              "description": "EnableMultiArchBootImageImport allows the HCO to run on heterogeneous\nclusters with different CPU architectures. Setting this field to true will\nallow the HCO to create Golden Images for different CPU architectures.",
+              "type": "boolean"
+            },
             "instancetypeConfig": {
               "description": "InstancetypeConfig holds the configuration of instance type related functionality within KubeVirt.",
               "properties": {
@@ -3900,7 +4005,7 @@
                     "type": "string"
                   },
                   "retentionPolicy": {
-                    "description": "RetentionPolicy specifies whether the created DataVolumes and DataSources are retained when their DataImportCron is deleted. Default is RatainAll.",
+                    "description": "RetentionPolicy specifies whether the created DataVolumes and DataSources are retained when their DataImportCron is deleted. Default is RetainAll.",
                     "type": "string"
                   },
                   "schedule": {
@@ -4214,6 +4319,10 @@
                                     },
                                     "type": "array"
                                   },
+                                  "insecureSkipVerify": {
+                                    "description": "InsecureSkipVerify is a flag to skip certificate verification for the HTTP endpoint",
+                                    "type": "boolean"
+                                  },
                                   "secretExtraHeaders": {
                                     "description": "SecretExtraHeaders is a list of Secret references, each containing an extra HTTP header that may include sensitive information",
                                     "items": {
@@ -4374,6 +4483,10 @@
                                 "properties": {
                                   "backingFile": {
                                     "description": "BackingFile is the path to the virtual hard disk to migrate from vCenter/ESXi",
+                                    "type": "string"
+                                  },
+                                  "certConfigMap": {
+                                    "description": "CertConfigMap provides a reference to a ConfigMap containing the certificate authority (CA) certificate for the vCenter or ESXi host",
                                     "type": "string"
                                   },
                                   "extraArgs": {
@@ -4771,6 +4884,10 @@
                 "type": "string"
               },
               "type": "array"
+            },
+            "defaultWorkloadArchitecture": {
+              "description": "DefaultWorkloadArchitecture is chosen automatically by HCO. This field reports the architecture selected by HCO.",
+              "type": "string"
             },
             "workloadsArchitectures": {
               "description": "WorkloadsArchitectures is a distinct list of the CPU architectures of the workloads nodes in the cluster.",

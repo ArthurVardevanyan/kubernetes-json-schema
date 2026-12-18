@@ -24,6 +24,12 @@
               },
               "type": "object",
               "additionalProperties": false
+            },
+            "headers": {
+              "items": {
+                "type": "string"
+              },
+              "type": "array"
             }
           },
           "type": "object",

@@ -231,6 +231,21 @@
           "type": "object",
           "additionalProperties": false
         },
+        "publishTo": {
+          "default": [
+            "scm"
+          ],
+          "description": "PublishTo is copied to spec.publishTo on each CommitStatus this controller creates.\n- \"scm\": the CommitStatus controller posts them to the SCM provider\nThe default is [\"scm\"]. An empty list keeps them in Kubernetes and does not post them to the SCM.\nOmitting the field uses the default. Promotion gates use the phase in every case.",
+          "items": {
+            "description": "CommitStatusPublishTo is one destination a commit status can be published to.",
+            "enum": [
+              "scm"
+            ],
+            "type": "string"
+          },
+          "type": "array",
+          "x-kubernetes-list-type": "set"
+        },
         "timezone": {
           "default": "UTC",
           "description": "Timezone is the default IANA timezone name used for evaluating cron expressions across all windows.\nIndividual windows may override this with their own timezone field.\nDefaults to UTC.",

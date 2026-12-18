@@ -33,6 +33,9 @@
         },
         "license": {
           "properties": {
+            "acceptEULA": {
+              "type": "boolean"
+            },
             "forceOffline": {
               "type": "boolean"
             },

@@ -259,11 +259,10 @@
               "additionalProperties": false
             },
             "modelProvider": {
-              "description": "modelProvider selects which model provider stack talks to Vertex AI (required).\n\"Anthropic\" uses Anthropic models on Vertex; \"Google\" uses Google models on Vertex;\n\"OpenAI\" uses OpenAI-compatible models on Vertex.\nEnum is defined on GoogleCloudVertexModelProvider.",
+              "description": "modelProvider selects the model family on Vertex AI (required).\n\"Anthropic\" uses Anthropic models on Vertex; \"Google\" uses Google models on Vertex.\nEnum is defined on GoogleCloudVertexModelProvider.",
               "enum": [
                 "Anthropic",
-                "Google",
-                "OpenAI"
+                "Google"
               ],
               "type": "string"
             },
