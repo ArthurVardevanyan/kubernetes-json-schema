@@ -43,6 +43,19 @@ mv user-user.openshift.io-v1.json custom-standalone-strict
 ./openapi2jsonschema.py https://raw.githubusercontent.com/openshift/router/refs/heads/main/deploy/route_crd.yaml
 mv route-route.openshift.io-v1.json custom-standalone-strict
 
+# StackRox Operator (Central / SecuredCluster CRs, platform.stackrox.io)
+# Sources are the CRDs rendered by the stackrox-operator chart (vendored in
+# the HomeLab repo under kubernetes/stackrox-operator/base/crd.yaml); the
+# pre-built schemas are committed at
+# custom-standalone-strict/{central,securedcluster}-platform.stackrox.io-v1alpha1.json.
+#
+# To regenerate after a StackRox operator version bump:
+export FILENAME_FORMAT='{kind}-{fullgroup}-{version}'
+./openapi2jsonschema.py custom_crds/central.yaml
+mv central-platform.stackrox.io-v1alpha1.json custom-standalone-strict/
+./openapi2jsonschema.py custom_crds/securedcluster.yaml
+mv securedcluster-platform.stackrox.io-v1alpha1.json custom-standalone-strict/
+
 # Dumping From a Cluster (Do not dump from a cluster that doesn't have the latest versions of the stuff installed OCP + Addons, generally sb0100 is the newest)
 cd custom-standalone-strict
 kubectl get crd -A -o yaml > dump.yaml
