@@ -1,0 +1,500 @@
+{
+  "$schema": "http://json-schema.org/schema#",
+  "additionalProperties": false,
+  "properties": {
+    "apiVersion": {
+      "enum": [
+        "kubeproxy.config.k8s.io/v1alpha1"
+      ],
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "bindAddress": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "bindAddressHardFail": {
+      "type": [
+        "boolean",
+        "null"
+      ]
+    },
+    "clientConnection": {
+      "additionalProperties": false,
+      "properties": {
+        "acceptContentTypes": {
+          "type": "string"
+        },
+        "burst": {
+          "type": "integer"
+        },
+        "contentType": {
+          "type": "string"
+        },
+        "kubeconfig": {
+          "type": "string"
+        },
+        "qps": {
+          "type": "number"
+        }
+      },
+      "required": [
+        "kubeconfig",
+        "acceptContentTypes",
+        "contentType",
+        "qps",
+        "burst"
+      ],
+      "type": [
+        "object",
+        "null"
+      ]
+    },
+    "clusterCIDR": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "configSyncPeriod": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "conntrack": {
+      "additionalProperties": false,
+      "properties": {
+        "maxPerCore": {
+          "type": "integer"
+        },
+        "min": {
+          "type": "integer"
+        },
+        "tcpBeLiberal": {
+          "type": "boolean"
+        },
+        "tcpCloseWaitTimeout": {
+          "type": "string"
+        },
+        "tcpEstablishedTimeout": {
+          "type": "string"
+        },
+        "udpStreamTimeout": {
+          "type": "string"
+        },
+        "udpTimeout": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "maxPerCore",
+        "min",
+        "tcpEstablishedTimeout",
+        "tcpCloseWaitTimeout",
+        "tcpBeLiberal",
+        "udpTimeout",
+        "udpStreamTimeout"
+      ],
+      "type": [
+        "object",
+        "null"
+      ]
+    },
+    "detectLocal": {
+      "additionalProperties": false,
+      "properties": {
+        "bridgeInterface": {
+          "type": "string"
+        },
+        "interfaceNamePrefix": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "bridgeInterface",
+        "interfaceNamePrefix"
+      ],
+      "type": [
+        "object",
+        "null"
+      ]
+    },
+    "detectLocalMode": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "enableProfiling": {
+      "type": [
+        "boolean",
+        "null"
+      ]
+    },
+    "featureGates": {
+      "additionalProperties": {
+        "type": [
+          "boolean",
+          "null"
+        ]
+      },
+      "type": [
+        "object",
+        "null"
+      ]
+    },
+    "healthzBindAddress": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "hostnameOverride": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "iptables": {
+      "additionalProperties": false,
+      "properties": {
+        "localhostNodePorts": {
+          "type": "boolean"
+        },
+        "masqueradeAll": {
+          "type": "boolean"
+        },
+        "masqueradeBit": {
+          "type": "integer"
+        },
+        "minSyncPeriod": {
+          "type": "string"
+        },
+        "syncPeriod": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "masqueradeBit",
+        "masqueradeAll",
+        "localhostNodePorts",
+        "syncPeriod",
+        "minSyncPeriod"
+      ],
+      "type": [
+        "object",
+        "null"
+      ]
+    },
+    "ipvs": {
+      "additionalProperties": false,
+      "properties": {
+        "excludeCIDRs": {
+          "items": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "type": "array"
+        },
+        "minSyncPeriod": {
+          "type": "string"
+        },
+        "scheduler": {
+          "type": "string"
+        },
+        "strictARP": {
+          "type": "boolean"
+        },
+        "syncPeriod": {
+          "type": "string"
+        },
+        "tcpFinTimeout": {
+          "type": "string"
+        },
+        "tcpTimeout": {
+          "type": "string"
+        },
+        "udpTimeout": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "syncPeriod",
+        "minSyncPeriod",
+        "scheduler",
+        "excludeCIDRs",
+        "strictARP",
+        "tcpTimeout",
+        "tcpFinTimeout",
+        "udpTimeout"
+      ],
+      "type": [
+        "object",
+        "null"
+      ]
+    },
+    "kind": {
+      "enum": [
+        "KubeProxyConfiguration"
+      ],
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "logging": {
+      "additionalProperties": false,
+      "properties": {
+        "flushFrequency": {
+          "oneOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "integer"
+            }
+          ]
+        },
+        "format": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "options": {
+          "additionalProperties": false,
+          "properties": {
+            "json": {
+              "additionalProperties": false,
+              "properties": {
+                "infoBufferSize": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                },
+                "splitStream": {
+                  "type": [
+                    "boolean",
+                    "null"
+                  ]
+                }
+              },
+              "type": [
+                "object",
+                "null"
+              ]
+            },
+            "text": {
+              "additionalProperties": false,
+              "properties": {
+                "infoBufferSize": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                },
+                "splitStream": {
+                  "type": [
+                    "boolean",
+                    "null"
+                  ]
+                }
+              },
+              "type": [
+                "object",
+                "null"
+              ]
+            }
+          },
+          "type": [
+            "object",
+            "null"
+          ]
+        },
+        "verbosity": {
+          "type": "integer"
+        },
+        "vmodule": {
+          "items": {
+            "additionalProperties": false,
+            "properties": {
+              "filePattern": {
+                "type": "string"
+              },
+              "verbosity": {
+                "type": "integer"
+              }
+            },
+            "required": [
+              "filePattern",
+              "verbosity"
+            ],
+            "type": [
+              "object",
+              "null"
+            ]
+          },
+          "type": [
+            "array",
+            "null"
+          ]
+        }
+      },
+      "required": [
+        "flushFrequency",
+        "verbosity"
+      ],
+      "type": [
+        "object",
+        "null"
+      ]
+    },
+    "metricsBindAddress": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "mode": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "nftables": {
+      "additionalProperties": false,
+      "properties": {
+        "masqueradeAll": {
+          "type": "boolean"
+        },
+        "masqueradeBit": {
+          "type": "integer"
+        },
+        "minSyncPeriod": {
+          "type": "string"
+        },
+        "syncPeriod": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "masqueradeBit",
+        "masqueradeAll",
+        "syncPeriod",
+        "minSyncPeriod"
+      ],
+      "type": [
+        "object",
+        "null"
+      ]
+    },
+    "nodePortAddresses": {
+      "items": {
+        "type": [
+          "string",
+          "null"
+        ]
+      },
+      "type": [
+        "array",
+        "null"
+      ]
+    },
+    "oomScoreAdj": {
+      "type": [
+        "integer",
+        "null"
+      ]
+    },
+    "portRange": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "showHiddenMetricsForVersion": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "windowsRunAsService": {
+      "type": [
+        "boolean",
+        "null"
+      ]
+    },
+    "winkernel": {
+      "additionalProperties": false,
+      "properties": {
+        "enableDSR": {
+          "type": "boolean"
+        },
+        "forwardHealthCheckVip": {
+          "type": "boolean"
+        },
+        "networkName": {
+          "type": "string"
+        },
+        "rootHnsEndpointName": {
+          "type": "string"
+        },
+        "sourceVip": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "networkName",
+        "sourceVip",
+        "enableDSR",
+        "rootHnsEndpointName",
+        "forwardHealthCheckVip"
+      ],
+      "type": [
+        "object",
+        "null"
+      ]
+    }
+  },
+  "required": [
+    "apiVersion",
+    "bindAddress",
+    "bindAddressHardFail",
+    "clientConnection",
+    "clusterCIDR",
+    "configSyncPeriod",
+    "conntrack",
+    "detectLocal",
+    "detectLocalMode",
+    "enableProfiling",
+    "healthzBindAddress",
+    "hostnameOverride",
+    "iptables",
+    "ipvs",
+    "kind",
+    "metricsBindAddress",
+    "mode",
+    "nftables",
+    "nodePortAddresses",
+    "oomScoreAdj",
+    "portRange",
+    "showHiddenMetricsForVersion",
+    "winkernel"
+  ],
+  "type": "object",
+  "x-kubernetes-group-version-kind": [
+    {
+      "group": "kubeproxy.config.k8s.io",
+      "kind": "KubeProxyConfiguration",
+      "version": "v1alpha1"
+    }
+  ]
+}

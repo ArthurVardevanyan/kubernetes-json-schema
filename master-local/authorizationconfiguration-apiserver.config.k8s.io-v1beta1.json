@@ -1,0 +1,140 @@
+{
+  "$schema": "http://json-schema.org/schema#",
+  "properties": {
+    "apiVersion": {
+      "enum": [
+        "apiserver.config.k8s.io/v1beta1"
+      ],
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "authorizers": {
+      "items": {
+        "properties": {
+          "name": {
+            "type": "string"
+          },
+          "type": {
+            "type": "string"
+          },
+          "webhook": {
+            "properties": {
+              "authorizedTTL": {
+                "type": "string"
+              },
+              "cacheAuthorizedRequests": {
+                "type": [
+                  "boolean",
+                  "null"
+                ]
+              },
+              "cacheUnauthorizedRequests": {
+                "type": [
+                  "boolean",
+                  "null"
+                ]
+              },
+              "connectionInfo": {
+                "properties": {
+                  "kubeConfigFile": {
+                    "type": "string"
+                  },
+                  "type": {
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "type",
+                  "kubeConfigFile"
+                ],
+                "type": "object"
+              },
+              "failurePolicy": {
+                "type": "string"
+              },
+              "matchConditionSubjectAccessReviewVersion": {
+                "type": "string"
+              },
+              "matchConditions": {
+                "items": {
+                  "properties": {
+                    "expression": {
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "expression"
+                  ],
+                  "type": [
+                    "object",
+                    "null"
+                  ]
+                },
+                "type": "array"
+              },
+              "subjectAccessReviewVersion": {
+                "type": "string"
+              },
+              "timeout": {
+                "type": "string"
+              },
+              "unauthorizedTTL": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "authorizedTTL",
+              "unauthorizedTTL",
+              "timeout",
+              "subjectAccessReviewVersion",
+              "matchConditionSubjectAccessReviewVersion",
+              "failurePolicy",
+              "connectionInfo",
+              "matchConditions"
+            ],
+            "type": [
+              "object",
+              "null"
+            ]
+          }
+        },
+        "required": [
+          "type",
+          "name"
+        ],
+        "type": [
+          "object",
+          "null"
+        ]
+      },
+      "type": [
+        "array",
+        "null"
+      ]
+    },
+    "kind": {
+      "enum": [
+        "AuthorizationConfiguration"
+      ],
+      "type": [
+        "string",
+        "null"
+      ]
+    }
+  },
+  "required": [
+    "apiVersion",
+    "authorizers",
+    "kind"
+  ],
+  "type": "object",
+  "x-kubernetes-group-version-kind": [
+    {
+      "group": "apiserver.config.k8s.io",
+      "kind": "AuthorizationConfiguration",
+      "version": "v1beta1"
+    }
+  ]
+}

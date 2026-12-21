@@ -1,0 +1,1220 @@
+{
+  "$schema": "http://json-schema.org/schema#",
+  "additionalProperties": false,
+  "properties": {
+    "address": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "allowedUnsafeSysctls": {
+      "items": {
+        "type": [
+          "string",
+          "null"
+        ]
+      },
+      "type": [
+        "array",
+        "null"
+      ]
+    },
+    "apiVersion": {
+      "enum": [
+        "kubelet.config.k8s.io/v1beta1"
+      ],
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "authentication": {
+      "additionalProperties": false,
+      "properties": {
+        "anonymous": {
+          "additionalProperties": false,
+          "properties": {
+            "enabled": {
+              "type": [
+                "boolean",
+                "null"
+              ]
+            }
+          },
+          "type": "object"
+        },
+        "webhook": {
+          "additionalProperties": false,
+          "properties": {
+            "cacheTTL": {
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "enabled": {
+              "type": [
+                "boolean",
+                "null"
+              ]
+            }
+          },
+          "type": "object"
+        },
+        "x509": {
+          "additionalProperties": false,
+          "properties": {
+            "clientCAFile": {
+              "type": [
+                "string",
+                "null"
+              ]
+            }
+          },
+          "type": "object"
+        }
+      },
+      "required": [
+        "x509",
+        "webhook",
+        "anonymous"
+      ],
+      "type": [
+        "object",
+        "null"
+      ]
+    },
+    "authorization": {
+      "additionalProperties": false,
+      "properties": {
+        "mode": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "webhook": {
+          "additionalProperties": false,
+          "properties": {
+            "cacheAuthorizedTTL": {
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "cacheUnauthorizedTTL": {
+              "type": [
+                "string",
+                "null"
+              ]
+            }
+          },
+          "type": "object"
+        }
+      },
+      "required": [
+        "webhook"
+      ],
+      "type": [
+        "object",
+        "null"
+      ]
+    },
+    "cgroupDriver": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "cgroupRoot": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "cgroupsPerQOS": {
+      "type": [
+        "boolean",
+        "null"
+      ]
+    },
+    "clientCertificateKeyAlgorithm": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "clusterDNS": {
+      "items": {
+        "type": [
+          "string",
+          "null"
+        ]
+      },
+      "type": [
+        "array",
+        "null"
+      ]
+    },
+    "clusterDomain": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "configMapAndSecretChangeDetectionStrategy": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "containerLogMaxFiles": {
+      "type": [
+        "integer",
+        "null"
+      ]
+    },
+    "containerLogMaxSize": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "containerLogMaxWorkers": {
+      "type": [
+        "integer",
+        "null"
+      ]
+    },
+    "containerLogMonitorInterval": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "containerRuntimeEndpoint": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "contentType": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "cpuCFSQuota": {
+      "type": [
+        "boolean",
+        "null"
+      ]
+    },
+    "cpuCFSQuotaPeriod": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "cpuManagerPolicy": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "cpuManagerPolicyOptions": {
+      "additionalProperties": {
+        "type": [
+          "string",
+          "null"
+        ]
+      },
+      "type": [
+        "object",
+        "null"
+      ]
+    },
+    "cpuManagerReconcilePeriod": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "crashLoopBackOff": {
+      "additionalProperties": false,
+      "properties": {
+        "maxContainerRestartPeriod": {
+          "type": [
+            "string",
+            "null"
+          ]
+        }
+      },
+      "type": [
+        "object",
+        "null"
+      ]
+    },
+    "defaultPodSysctls": {
+      "additionalProperties": {
+        "type": [
+          "string",
+          "null"
+        ]
+      },
+      "type": [
+        "object",
+        "null"
+      ]
+    },
+    "enableContentionProfiling": {
+      "type": [
+        "boolean",
+        "null"
+      ]
+    },
+    "enableControllerAttachDetach": {
+      "type": [
+        "boolean",
+        "null"
+      ]
+    },
+    "enableDebugFlagsHandler": {
+      "type": [
+        "boolean",
+        "null"
+      ]
+    },
+    "enableDebuggingHandlers": {
+      "type": [
+        "boolean",
+        "null"
+      ]
+    },
+    "enableProfilingHandler": {
+      "type": [
+        "boolean",
+        "null"
+      ]
+    },
+    "enableServer": {
+      "type": [
+        "boolean",
+        "null"
+      ]
+    },
+    "enableSystemLogHandler": {
+      "type": [
+        "boolean",
+        "null"
+      ]
+    },
+    "enableSystemLogQuery": {
+      "type": [
+        "boolean",
+        "null"
+      ]
+    },
+    "enforceNodeAllocatable": {
+      "items": {
+        "type": [
+          "string",
+          "null"
+        ]
+      },
+      "type": [
+        "array",
+        "null"
+      ]
+    },
+    "eventBurst": {
+      "type": [
+        "integer",
+        "null"
+      ]
+    },
+    "eventRecordQPS": {
+      "type": [
+        "integer",
+        "null"
+      ]
+    },
+    "evictionHard": {
+      "additionalProperties": {
+        "type": [
+          "string",
+          "null"
+        ]
+      },
+      "type": [
+        "object",
+        "null"
+      ]
+    },
+    "evictionMaxPodGracePeriod": {
+      "type": [
+        "integer",
+        "null"
+      ]
+    },
+    "evictionMinimumReclaim": {
+      "additionalProperties": {
+        "type": [
+          "string",
+          "null"
+        ]
+      },
+      "type": [
+        "object",
+        "null"
+      ]
+    },
+    "evictionPressureTransitionPeriod": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "evictionSoft": {
+      "additionalProperties": {
+        "type": [
+          "string",
+          "null"
+        ]
+      },
+      "type": [
+        "object",
+        "null"
+      ]
+    },
+    "evictionSoftGracePeriod": {
+      "additionalProperties": {
+        "type": [
+          "string",
+          "null"
+        ]
+      },
+      "type": [
+        "object",
+        "null"
+      ]
+    },
+    "failCgroupV1": {
+      "type": [
+        "boolean",
+        "null"
+      ]
+    },
+    "failSwapOn": {
+      "type": [
+        "boolean",
+        "null"
+      ]
+    },
+    "featureGates": {
+      "additionalProperties": {
+        "type": [
+          "boolean",
+          "null"
+        ]
+      },
+      "type": [
+        "object",
+        "null"
+      ]
+    },
+    "fileCheckFrequency": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "hairpinMode": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "healthzBindAddress": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "healthzPort": {
+      "type": [
+        "integer",
+        "null"
+      ]
+    },
+    "httpCheckFrequency": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "imageGCHighThresholdPercent": {
+      "type": [
+        "integer",
+        "null"
+      ]
+    },
+    "imageGCLowThresholdPercent": {
+      "type": [
+        "integer",
+        "null"
+      ]
+    },
+    "imageMaximumGCAge": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "imageMinimumGCAge": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "imagePullCredentialsVerificationPolicy": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "imageServiceEndpoint": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "iptablesDropBit": {
+      "type": [
+        "integer",
+        "null"
+      ]
+    },
+    "iptablesMasqueradeBit": {
+      "type": [
+        "integer",
+        "null"
+      ]
+    },
+    "kernelMemcgNotification": {
+      "type": [
+        "boolean",
+        "null"
+      ]
+    },
+    "kind": {
+      "enum": [
+        "KubeletConfiguration"
+      ],
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "kubeAPIBurst": {
+      "type": [
+        "integer",
+        "null"
+      ]
+    },
+    "kubeAPIQPS": {
+      "type": [
+        "integer",
+        "null"
+      ]
+    },
+    "kubeReserved": {
+      "additionalProperties": {
+        "type": [
+          "string",
+          "null"
+        ]
+      },
+      "type": [
+        "object",
+        "null"
+      ]
+    },
+    "kubeReservedCgroup": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "kubeletCgroups": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "localStorageCapacityIsolation": {
+      "type": [
+        "boolean",
+        "null"
+      ]
+    },
+    "logging": {
+      "additionalProperties": false,
+      "properties": {
+        "flushFrequency": {
+          "oneOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "integer"
+            }
+          ]
+        },
+        "format": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "options": {
+          "additionalProperties": false,
+          "properties": {
+            "json": {
+              "additionalProperties": false,
+              "properties": {
+                "infoBufferSize": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                },
+                "splitStream": {
+                  "type": [
+                    "boolean",
+                    "null"
+                  ]
+                }
+              },
+              "type": [
+                "object",
+                "null"
+              ]
+            },
+            "text": {
+              "additionalProperties": false,
+              "properties": {
+                "infoBufferSize": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                },
+                "splitStream": {
+                  "type": [
+                    "boolean",
+                    "null"
+                  ]
+                }
+              },
+              "type": [
+                "object",
+                "null"
+              ]
+            }
+          },
+          "type": [
+            "object",
+            "null"
+          ]
+        },
+        "verbosity": {
+          "type": "integer"
+        },
+        "vmodule": {
+          "items": {
+            "additionalProperties": false,
+            "properties": {
+              "filePattern": {
+                "type": "string"
+              },
+              "verbosity": {
+                "type": "integer"
+              }
+            },
+            "required": [
+              "filePattern",
+              "verbosity"
+            ],
+            "type": [
+              "object",
+              "null"
+            ]
+          },
+          "type": [
+            "array",
+            "null"
+          ]
+        }
+      },
+      "required": [
+        "flushFrequency",
+        "verbosity"
+      ],
+      "type": [
+        "object",
+        "null"
+      ]
+    },
+    "makeIPTablesUtilChains": {
+      "type": [
+        "boolean",
+        "null"
+      ]
+    },
+    "maxOpenFiles": {
+      "type": [
+        "integer",
+        "null"
+      ]
+    },
+    "maxParallelImagePulls": {
+      "type": [
+        "integer",
+        "null"
+      ]
+    },
+    "maxPods": {
+      "type": [
+        "integer",
+        "null"
+      ]
+    },
+    "memoryManagerPolicy": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "memoryReservationPolicy": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "memorySwap": {
+      "additionalProperties": false,
+      "properties": {
+        "swapBehavior": {
+          "type": [
+            "string",
+            "null"
+          ]
+        }
+      },
+      "type": [
+        "object",
+        "null"
+      ]
+    },
+    "memoryThrottlingFactor": {
+      "type": [
+        "number",
+        "null"
+      ]
+    },
+    "mergeDefaultEvictionSettings": {
+      "type": [
+        "boolean",
+        "null"
+      ]
+    },
+    "nodeLeaseDurationSeconds": {
+      "type": [
+        "integer",
+        "null"
+      ]
+    },
+    "nodeStatusMaxImages": {
+      "type": [
+        "integer",
+        "null"
+      ]
+    },
+    "nodeStatusReportFrequency": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "nodeStatusUpdateFrequency": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "oomScoreAdj": {
+      "type": [
+        "integer",
+        "null"
+      ]
+    },
+    "podCIDR": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "podLogsDir": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "podPidsLimit": {
+      "type": [
+        "integer",
+        "null"
+      ]
+    },
+    "podsPerCore": {
+      "type": [
+        "integer",
+        "null"
+      ]
+    },
+    "port": {
+      "type": [
+        "integer",
+        "null"
+      ]
+    },
+    "preloadedImagesVerificationAllowlist": {
+      "items": {
+        "type": [
+          "string",
+          "null"
+        ]
+      },
+      "type": [
+        "array",
+        "null"
+      ]
+    },
+    "protectKernelDefaults": {
+      "type": [
+        "boolean",
+        "null"
+      ]
+    },
+    "providerID": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "qosReserved": {
+      "additionalProperties": {
+        "type": [
+          "string",
+          "null"
+        ]
+      },
+      "type": [
+        "object",
+        "null"
+      ]
+    },
+    "readOnlyPort": {
+      "type": [
+        "integer",
+        "null"
+      ]
+    },
+    "registerNode": {
+      "type": [
+        "boolean",
+        "null"
+      ]
+    },
+    "registerWithTaints": {
+      "items": {
+        "additionalProperties": false,
+        "properties": {
+          "effect": {
+            "type": "string"
+          },
+          "key": {
+            "type": "string"
+          },
+          "timeAdded": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "value": {
+            "type": [
+              "string",
+              "null"
+            ]
+          }
+        },
+        "required": [
+          "key",
+          "effect"
+        ],
+        "type": [
+          "object",
+          "null"
+        ]
+      },
+      "type": [
+        "array",
+        "null"
+      ]
+    },
+    "registryBurst": {
+      "type": [
+        "integer",
+        "null"
+      ]
+    },
+    "registryPullQPS": {
+      "type": [
+        "integer",
+        "null"
+      ]
+    },
+    "reservedMemory": {
+      "items": {
+        "additionalProperties": false,
+        "properties": {
+          "limits": {
+            "additionalProperties": {
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "type": "object"
+          },
+          "numaNode": {
+            "type": "integer"
+          }
+        },
+        "required": [
+          "numaNode",
+          "limits"
+        ],
+        "type": [
+          "object",
+          "null"
+        ]
+      },
+      "type": [
+        "array",
+        "null"
+      ]
+    },
+    "reservedSystemCPUs": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "resolvConf": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "rotateCertificates": {
+      "type": [
+        "boolean",
+        "null"
+      ]
+    },
+    "runOnce": {
+      "type": [
+        "boolean",
+        "null"
+      ]
+    },
+    "runtimeRequestTimeout": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "seccompDefault": {
+      "type": [
+        "boolean",
+        "null"
+      ]
+    },
+    "serializeImagePulls": {
+      "type": [
+        "boolean",
+        "null"
+      ]
+    },
+    "serverCertificateKeyAlgorithm": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "serverTLSBootstrap": {
+      "type": [
+        "boolean",
+        "null"
+      ]
+    },
+    "showHiddenMetricsForVersion": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "shutdownGracePeriod": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "shutdownGracePeriodByPodPriority": {
+      "items": {
+        "additionalProperties": false,
+        "properties": {
+          "priority": {
+            "type": "integer"
+          },
+          "shutdownGracePeriodSeconds": {
+            "type": "integer"
+          }
+        },
+        "required": [
+          "priority",
+          "shutdownGracePeriodSeconds"
+        ],
+        "type": [
+          "object",
+          "null"
+        ]
+      },
+      "type": [
+        "array",
+        "null"
+      ]
+    },
+    "shutdownGracePeriodCriticalPods": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "singleProcessOOMKill": {
+      "type": [
+        "boolean",
+        "null"
+      ]
+    },
+    "staticPodPath": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "staticPodURL": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "staticPodURLHeader": {
+      "additionalProperties": {
+        "items": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "type": [
+          "array",
+          "null"
+        ]
+      },
+      "type": [
+        "object",
+        "null"
+      ]
+    },
+    "streamingConnectionIdleTimeout": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "syncFrequency": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "systemCgroups": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "systemReserved": {
+      "additionalProperties": {
+        "type": [
+          "string",
+          "null"
+        ]
+      },
+      "type": [
+        "object",
+        "null"
+      ]
+    },
+    "systemReservedCgroup": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "tlsCertFile": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "tlsCipherSuites": {
+      "items": {
+        "type": [
+          "string",
+          "null"
+        ]
+      },
+      "type": [
+        "array",
+        "null"
+      ]
+    },
+    "tlsCurvePreferences": {
+      "items": {
+        "type": [
+          "integer",
+          "null"
+        ]
+      },
+      "type": [
+        "array",
+        "null"
+      ]
+    },
+    "tlsMinVersion": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "tlsPrivateKeyFile": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "topologyManagerPolicy": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "topologyManagerPolicyOptions": {
+      "additionalProperties": {
+        "type": [
+          "string",
+          "null"
+        ]
+      },
+      "type": [
+        "object",
+        "null"
+      ]
+    },
+    "topologyManagerScope": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "tracing": {
+      "additionalProperties": false,
+      "properties": {
+        "endpoint": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "samplingRatePerMillion": {
+          "type": [
+            "integer",
+            "null"
+          ]
+        }
+      },
+      "type": [
+        "object",
+        "null"
+      ]
+    },
+    "userNamespaces": {
+      "additionalProperties": false,
+      "properties": {
+        "idsPerPod": {
+          "type": [
+            "integer",
+            "null"
+          ]
+        }
+      },
+      "type": [
+        "object",
+        "null"
+      ]
+    },
+    "volumePluginDir": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "volumeStatsAggPeriod": {
+      "type": [
+        "string",
+        "null"
+      ]
+    }
+  },
+  "required": [
+    "apiVersion",
+    "authentication",
+    "authorization",
+    "containerRuntimeEndpoint",
+    "kind"
+  ],
+  "type": "object",
+  "x-kubernetes-group-version-kind": [
+    {
+      "group": "kubelet.config.k8s.io",
+      "kind": "KubeletConfiguration",
+      "version": "v1beta1"
+    }
+  ]
+}
