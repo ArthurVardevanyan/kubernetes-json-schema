@@ -1,0 +1,296 @@
+{
+  "$schema": "http://json-schema.org/schema#",
+  "properties": {
+    "anonymous": {
+      "properties": {
+        "conditions": {
+          "items": {
+            "properties": {
+              "path": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "path"
+            ],
+            "type": [
+              "object",
+              "null"
+            ]
+          },
+          "type": [
+            "array",
+            "null"
+          ]
+        },
+        "enabled": {
+          "type": "boolean"
+        }
+      },
+      "required": [
+        "enabled"
+      ],
+      "type": [
+        "object",
+        "null"
+      ]
+    },
+    "apiVersion": {
+      "enum": [
+        "apiserver.config.k8s.io/v1beta1"
+      ],
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "jwt": {
+      "items": {
+        "properties": {
+          "claimMappings": {
+            "properties": {
+              "extra": {
+                "items": {
+                  "properties": {
+                    "key": {
+                      "type": "string"
+                    },
+                    "valueExpression": {
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "key",
+                    "valueExpression"
+                  ],
+                  "type": [
+                    "object",
+                    "null"
+                  ]
+                },
+                "type": [
+                  "array",
+                  "null"
+                ]
+              },
+              "groups": {
+                "properties": {
+                  "claim": {
+                    "type": [
+                      "string",
+                      "null"
+                    ]
+                  },
+                  "expression": {
+                    "type": [
+                      "string",
+                      "null"
+                    ]
+                  },
+                  "prefix": {
+                    "type": [
+                      "string",
+                      "null"
+                    ]
+                  }
+                },
+                "type": [
+                  "object",
+                  "null"
+                ]
+              },
+              "uid": {
+                "properties": {
+                  "claim": {
+                    "type": [
+                      "string",
+                      "null"
+                    ]
+                  },
+                  "expression": {
+                    "type": [
+                      "string",
+                      "null"
+                    ]
+                  }
+                },
+                "type": "object"
+              },
+              "username": {
+                "properties": {
+                  "claim": {
+                    "type": [
+                      "string",
+                      "null"
+                    ]
+                  },
+                  "expression": {
+                    "type": [
+                      "string",
+                      "null"
+                    ]
+                  },
+                  "prefix": {
+                    "type": [
+                      "string",
+                      "null"
+                    ]
+                  }
+                },
+                "type": "object"
+              }
+            },
+            "required": [
+              "username",
+              "uid"
+            ],
+            "type": "object"
+          },
+          "claimValidationRules": {
+            "items": {
+              "properties": {
+                "claim": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                },
+                "expression": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                },
+                "message": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                },
+                "requiredValue": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                }
+              },
+              "type": [
+                "object",
+                "null"
+              ]
+            },
+            "type": [
+              "array",
+              "null"
+            ]
+          },
+          "issuer": {
+            "properties": {
+              "audienceMatchPolicy": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "audiences": {
+                "items": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                },
+                "type": "array"
+              },
+              "certificateAuthority": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "discoveryURL": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "egressSelectorType": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "url": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "url",
+              "audiences"
+            ],
+            "type": "object"
+          },
+          "userValidationRules": {
+            "items": {
+              "properties": {
+                "expression": {
+                  "type": "string"
+                },
+                "message": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                }
+              },
+              "required": [
+                "expression"
+              ],
+              "type": [
+                "object",
+                "null"
+              ]
+            },
+            "type": [
+              "array",
+              "null"
+            ]
+          }
+        },
+        "required": [
+          "issuer",
+          "claimMappings"
+        ],
+        "type": [
+          "object",
+          "null"
+        ]
+      },
+      "type": [
+        "array",
+        "null"
+      ]
+    },
+    "kind": {
+      "enum": [
+        "AuthenticationConfiguration"
+      ],
+      "type": [
+        "string",
+        "null"
+      ]
+    }
+  },
+  "required": [
+    "apiVersion",
+    "jwt",
+    "kind"
+  ],
+  "type": "object",
+  "x-kubernetes-group-version-kind": [
+    {
+      "group": "apiserver.config.k8s.io",
+      "kind": "AuthenticationConfiguration",
+      "version": "v1beta1"
+    }
+  ]
+}
