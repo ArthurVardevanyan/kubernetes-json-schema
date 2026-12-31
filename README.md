@@ -43,6 +43,19 @@ mv user-user.openshift.io-v1.json custom-standalone-strict
 ./openapi2jsonschema.py https://raw.githubusercontent.com/openshift/router/refs/heads/main/deploy/route_crd.yaml
 mv route-route.openshift.io-v1.json custom-standalone-strict
 
+# user-monitoring.arthurvardevanyan.com (User/Cluster CRs for user-defined monitoring)
+# Source of truth: the generated CRDs in the openshift-monitoring-cr-controller repo
+# (config/crd/bases/monitoring.arthurvardevanyan.com_{users,clusters}.yaml).
+# Regenerate after the controller API changes (e.g. a new field such as
+# namespacesWithoutLabelEnforcement), otherwise kubeconform rejects User/Cluster
+# CRs that legitimately use the new field. Regenerate only what changed to keep
+# diffs focused; the regression test lives at tests/test_user_monitoring_schema.sh.
+git clone --depth 1 https://github.com/ArthurVardevanyan/openshift-monitoring-cr-controller /tmp/omcc
+export FILENAME_FORMAT='{kind}-{fullgroup}-{version}'
+./openapi2jsonschema.py /tmp/omcc/config/crd/bases/monitoring.arthurvardevanyan.com_users.yaml
+mv user-monitoring.arthurvardevanyan.com-v1beta1.json custom-standalone-strict
+rm -rf /tmp/omcc
+
 # Dumping From a Cluster (Do not dump from a cluster that doesn't have the latest versions of the stuff installed OCP + Addons, generally sb0100 is the newest)
 cd custom-standalone-strict
 kubectl get crd -A -o yaml > dump.yaml
