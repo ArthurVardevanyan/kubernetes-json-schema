@@ -59,6 +59,15 @@ yq eval '.properties.metadata.additionalProperties = true' -i ./custom-standalon
 # Fix FlowCollector metadata to allow annotations and labels (cluster-scoped singleton with strict name pattern)
 yq eval '.properties.metadata.properties.annotations = {"additionalProperties": {"type": "string"}, "type": "object"} | .properties.metadata.properties.labels = {"additionalProperties": {"type": "string"}, "type": "object"}' -i ./custom-standalone-strict/flowcollector-flows.netobserv.io-v1beta2.json
 
+# Fix ESO v1 SecretStore/ClusterSecretStore schemas: a whitelist rule CRD field is literally
+# named "properties", so openapi2jsonschema.py's additional_properties() treats the enclosing
+# property-name map as a schema and injects "additionalProperties": false into it. A boolean
+# is not a valid JSON Schema Draft 4 schema, so kubeconform fails to compile the file and
+# masks the error as "could not find schema for SecretStore". Delete the misplaced boolean
+# (idempotent: del is a no-op when the key is absent).
+yq eval 'del(.properties.spec.properties.provider.properties.crd.properties.whitelist.properties.rules.items.properties.additionalProperties)' -i ./custom-standalone-strict/secretstore-external-secrets.io-v1.json
+yq eval 'del(.properties.spec.properties.provider.properties.crd.properties.whitelist.properties.rules.items.properties.additionalProperties)' -i ./custom-standalone-strict/clustersecretstore-external-secrets.io-v1.json
+
 # Fix Tekton Task schema by adding required JSON Schema properties (only if not already present)
 if ! grep -q '"$schema"' ./custom-standalone-strict/task-tekton.dev-v1.json; then
   sed -i '1s/^{$/{\n  "$schema": "http:\/\/json-schema.org\/draft-07\/schema#",/' ./custom-standalone-strict/task-tekton.dev-v1.json
