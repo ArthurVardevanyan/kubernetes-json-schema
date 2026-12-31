@@ -114,6 +114,20 @@
                   ],
                   "pattern": "^(\\+|-)?(([0-9]+(\\.[0-9]*)?)|(\\.[0-9]+))(([KMGTPE]i)|[numkMGTPE]|([eE](\\+|-)?(([0-9]+(\\.[0-9]*)?)|(\\.[0-9]+))))?$",
                   "x-kubernetes-int-or-string": true
+                },
+                "technique": {
+                  "description": "The erasure code technique. isa supports reed_sol_van and cauchy; jerasure supports the rest.\nIf absent, the technique of the cluster's default erasure code profile is used.\nCeph can't change the technique of an existing pool, so choose it when you create the pool.\nChanging it later leaves the pool as it is, and Rook reports an error until it's changed back.",
+                  "enum": [
+                    "reed_sol_van",
+                    "cauchy",
+                    "reed_sol_r6_op",
+                    "cauchy_orig",
+                    "cauchy_good",
+                    "liberation",
+                    "blaum_roth",
+                    "liber8tion"
+                  ],
+                  "type": "string"
                 }
               },
               "required": [
@@ -399,6 +413,20 @@
                   ],
                   "pattern": "^(\\+|-)?(([0-9]+(\\.[0-9]*)?)|(\\.[0-9]+))(([KMGTPE]i)|[numkMGTPE]|([eE](\\+|-)?(([0-9]+(\\.[0-9]*)?)|(\\.[0-9]+))))?$",
                   "x-kubernetes-int-or-string": true
+                },
+                "technique": {
+                  "description": "The erasure code technique. isa supports reed_sol_van and cauchy; jerasure supports the rest.\nIf absent, the technique of the cluster's default erasure code profile is used.\nCeph can't change the technique of an existing pool, so choose it when you create the pool.\nChanging it later leaves the pool as it is, and Rook reports an error until it's changed back.",
+                  "enum": [
+                    "reed_sol_van",
+                    "cauchy",
+                    "reed_sol_r6_op",
+                    "cauchy_orig",
+                    "cauchy_good",
+                    "liberation",
+                    "blaum_roth",
+                    "liber8tion"
+                  ],
+                  "type": "string"
                 }
               },
               "required": [
@@ -660,7 +688,7 @@
                           "type": "string"
                         },
                         "name": {
-                          "description": "Name is the StorageClass name. Ceph allows arbitrary name for StorageClasses,\nhowever most clients/libs insist on AWS names so it is recommended to use\none of the valid x-amz-storage-class values for better compatibility:\nREDUCED_REDUNDANCY | STANDARD_IA | ONEZONE_IA | INTELLIGENT_TIERING | GLACIER | DEEP_ARCHIVE | OUTPOSTS | GLACIER_IR | SNOW | EXPRESS_ONEZONE\nSee AWS docs: https://aws.amazon.com/de/s3/storage-classes/",
+                          "description": "Name is the StorageClass name. Ceph allows arbitrary name for StorageClasses,\nhowever most clients/libs insist on AWS names so it is recommended to use\none of the valid x-amz-storage-class values for better compatibility:\nREDUCED_REDUNDANCY | STANDARD_IA | ONEZONE_IA | INTELLIGENT_TIERING | GLACIER | DEEP_ARCHIVE | OUTPOSTS | GLACIER_IR | SNOW | EXPRESS_ONEZONE | FSX_OPENZFS | FSX_ONTAP | AWS_BACKUP_WARM | AWS_BACKUP_LOW_COST_WARM\nSee AWS docs: https://aws.amazon.com/de/s3/storage-classes/",
                           "minLength": 1,
                           "pattern": "^[a-zA-Z0-9._/-]+$",
                           "type": "string"
@@ -673,7 +701,7 @@
                       "type": "object",
                       "additionalProperties": false
                     },
-                    "maxItems": 10,
+                    "maxItems": 32,
                     "type": "array"
                   }
                 },
@@ -688,7 +716,7 @@
               "type": "array"
             },
             "preserveRadosNamespaceDataOnDelete": {
-              "description": "Whether the RADOS namespaces should be preserved on deletion of the object store",
+              "description": "NOT IMPLEMENTED: This setting has no effect. See https://github.com/rook/rook/issues/13921.",
               "type": "boolean"
             }
           },

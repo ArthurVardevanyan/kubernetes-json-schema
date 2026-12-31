@@ -69,11 +69,26 @@
           "type": "object",
           "additionalProperties": false
         },
+        "converter_db_limit": {
+          "format": "int64",
+          "type": "integer"
+        },
+        "converter_enable": {
+          "type": "boolean"
+        },
         "db_enable_auto_migration": {
           "type": "boolean"
         },
         "db_host": {
           "type": "string"
+        },
+        "db_max_idle_connections": {
+          "format": "int64",
+          "type": "integer"
+        },
+        "db_max_open_connections": {
+          "format": "int64",
+          "type": "integer"
         },
         "db_name": {
           "type": "string"
@@ -101,6 +116,9 @@
           "description": "enable or disable Result Component",
           "type": "boolean"
         },
+        "feature_gates": {
+          "type": "string"
+        },
         "gcs_bucket_name": {
           "type": "string"
         },
@@ -109,6 +127,10 @@
         },
         "gcs_creds_secret_name": {
           "type": "string"
+        },
+        "grpc_worker_pool": {
+          "format": "int64",
+          "type": "integer"
         },
         "is_external_db": {
           "type": "boolean"
@@ -120,6 +142,9 @@
           "type": "string"
         },
         "logging_plugin_ca_cert": {
+          "type": "string"
+        },
+        "logging_plugin_container_key": {
           "type": "string"
         },
         "logging_plugin_forwarder_delay_duration": {
@@ -161,6 +186,9 @@
         },
         "logs_path": {
           "type": "string"
+        },
+        "logs_timestamps": {
+          "type": "boolean"
         },
         "logs_type": {
           "type": "string"
@@ -676,6 +704,13 @@
           "type": "object",
           "additionalProperties": false
         },
+        "profiling": {
+          "type": "boolean"
+        },
+        "profiling_port": {
+          "format": "int64",
+          "type": "integer"
+        },
         "prometheus_histogram": {
           "type": "boolean"
         },
@@ -704,6 +739,9 @@
           "format": "int64",
           "type": "integer"
         },
+        "sql_log_level": {
+          "type": "string"
+        },
         "storage_emulator_host": {
           "type": "string"
         },
@@ -711,7 +749,16 @@
           "description": "TargetNamespace is where resources will be installed",
           "type": "string"
         },
+        "tls_cipher_suites": {
+          "type": "string"
+        },
+        "tls_curve_preferences": {
+          "type": "string"
+        },
         "tls_hostname_override": {
+          "type": "string"
+        },
+        "tls_min_version": {
           "type": "string"
         },
         "watcher": {
