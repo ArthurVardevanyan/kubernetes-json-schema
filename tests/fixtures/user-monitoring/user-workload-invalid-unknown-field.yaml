@@ -1,0 +1,11 @@
+apiVersion: monitoring.arthurvardevanyan.com/v1beta1
+kind: User
+metadata:
+  name: user-workload-monitoring-config
+spec:
+  alertmanager:
+    enabled: false
+  # Unknown field — the spec schema sets additionalProperties: false, so this
+  # must be rejected. Guards against a regenerated schema silently becoming
+  # permissive.
+  notARealField: true
