@@ -56,47 +56,34 @@ export FILENAME_FORMAT='{kind}-{fullgroup}-{version}'
 mv user-monitoring.arthurvardevanyan.com-v1beta1.json custom-standalone-strict
 rm -rf /tmp/omcc
 
-# Dumping From a Cluster (Do not dump from a cluster that doesn't have the latest versions of the stuff installed OCP + Addons, generally sb0100 is the newest)
-cd custom-standalone-strict
-kubectl get crd -A -o yaml > dump.yaml
-export FILENAME_FORMAT='{kind}-{fullgroup}-{version}'
-../openapi2jsonschema.py dump.yaml
-rm dump.yaml
-cd ../
-
-# Fixing Bad CRD
-yq eval '.properties.metadata.additionalProperties = true' -i ./custom-standalone-strict/hyperconverged-hco.kubevirt.io-v1beta1.json
-yq eval '.properties.metadata.additionalProperties = true' -i ./custom-standalone-strict/hyperconverged-hco.kubevirt.io-v1.json
-yq eval '.properties.metadata.additionalProperties = true' -i ./custom-standalone-strict/egressfirewall-k8s.ovn.org-v1.json
-yq eval '.properties.metadata.additionalProperties = true' -i ./custom-standalone-strict/logfilemetricexporter-logging.openshift.io-v1alpha1.json
-# Fix FlowCollector metadata to allow annotations and labels (cluster-scoped singleton with strict name pattern)
-yq eval '.properties.metadata.properties.annotations = {"additionalProperties": {"type": "string"}, "type": "object"} | .properties.metadata.properties.labels = {"additionalProperties": {"type": "string"}, "type": "object"}' -i ./custom-standalone-strict/flowcollector-flows.netobserv.io-v1beta2.json
-
-# Fix ESO v1 SecretStore/ClusterSecretStore schemas: a whitelist rule CRD field is literally
-# named "properties", so openapi2jsonschema.py's additional_properties() treats the enclosing
-# property-name map as a schema and injects "additionalProperties": false into it. A boolean
-# is not a valid JSON Schema Draft 4 schema, so kubeconform fails to compile the file and
-# masks the error as "could not find schema for SecretStore". Delete the misplaced boolean
-# (idempotent: del is a no-op when the key is absent).
-yq eval 'del(.properties.spec.properties.provider.properties.crd.properties.whitelist.properties.rules.items.properties.additionalProperties)' -i ./custom-standalone-strict/secretstore-external-secrets.io-v1.json
-yq eval 'del(.properties.spec.properties.provider.properties.crd.properties.whitelist.properties.rules.items.properties.additionalProperties)' -i ./custom-standalone-strict/clustersecretstore-external-secrets.io-v1.json
-
-# Fix Tekton Task schema by adding required JSON Schema properties (only if not already present)
-if ! grep -q '"$schema"' ./custom-standalone-strict/task-tekton.dev-v1.json; then
-  sed -i '1s/^{$/{\n  "$schema": "http:\/\/json-schema.org\/draft-07\/schema#",/' ./custom-standalone-strict/task-tekton.dev-v1.json
-fi
-if ! grep -q '"$schema"' ./custom-standalone-strict/pipeline-tekton.dev-v1.json; then
-  sed -i '1s/^{$/{\n  "$schema": "http:\/\/json-schema.org\/draft-07\/schema#",/' ./custom-standalone-strict/pipeline-tekton.dev-v1.json
-fi
+# Dumping From a Cluster / Fixing Bad CRD
+# Automated by ./dump-cluster.sh — see the "Dumping From a Cluster" section below.
 
 # Importing Some Other CRD Manually
-kubectl get crd myCRD.yaml > myCRD.yaml # If needing to pull from a cluster
+kubectl get crd <crd-name> -o yaml > myCRD.yaml # If needing to pull from a cluster
 # Grab CRD from where it needs to be grabbed from.
 
 export FILENAME_FORMAT='{kind}-{fullgroup}-{version}'
 ./openapi2jsonschema.py myCRD.yaml
 mv myCRD.json custom-standalone-strict
 rm myCRD.yaml
+```
+
+## Dumping From a Cluster
+
+`dump-cluster.sh` automates the dump + fix workflow: it dumps all CRDs from the
+current `kubectl` context, regenerates the JSON schemas in
+`custom-standalone-strict/` via `openapi2jsonschema.py`, and applies the known
+post-processing fixes (hyperconverged/egressfirewall/logfilemetricexporter
+metadata, flowcollector annotations/labels, ESO SecretStore whitelist, Tekton
+`$schema`). CRDs that are not installed on the target cluster are skipped.
+
+> **Note:** Do not dump from a cluster that doesn't have the latest versions of
+> the stuff installed (OCP + addons); generally `sb0100` is the newest.
+
+```bash
+./dump-cluster.sh        # shows the current context and asks for confirmation
+./dump-cluster.sh --yes  # skip the confirmation prompt
 ```
 
 ```bash
@@ -266,6 +253,3 @@ The following API resources do not have valid OpenAPI specifications:
 
 - <https://github.com/sabre1041/k8s-manifest-validation>
 
-```
-
-```
